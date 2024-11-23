@@ -462,6 +462,7 @@ window.addEventListener('keydown', ({ key }) => {
     switch (key) {
         case 'Escape':
             keys.esc.pressed= !keys.esc.pressed
+            break //forgot this, pause was making pacman go up
         case 'z':
             keys.z.pressed = true
             keys.s.pressed = false
