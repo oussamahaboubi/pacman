@@ -39,6 +39,8 @@ You can Try it out here: https://da-hater.github.io/pacman/
 ## References
 
 This project uses the [Pac-Man Maze Generation](https://shaunlebron.github.io/pacman-mazegen/) by Shaun Lebron for maze generation.
+The wall drawing in `Map.js` also comes from his [pacman](https://github.com/shaunlebron/pacman) remake.
+`colors.js` is from [mjijackson](http://mjijackson.com/2008/02/rgb-to-hsl-and-rgb-to-hsv-color-model-conversion-algorithms-in-javascript).
 
 ## Algorithms
 

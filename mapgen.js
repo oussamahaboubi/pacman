@@ -1,3 +1,6 @@
+// maze generator by shaun lebron: https://shaunlebron.github.io/pacman-mazegen/
+// source: https://github.com/shaunlebron/pacman-mazegen (not my code, just changed mapgen() at the bottom)
+
 var getRandomInt = function(min,max) {
     return Math.floor(Math.random() * (max-min+1)) + min;
 };

@@ -1,3 +1,6 @@
+// wall drawing code taken from shaun lebron's pacman remake (https://github.com/shaunlebron/pacman)
+// i only added the routes grid + pelets/grid drawing
+
 // direction enums (in clockwise order)
 var DIR_UP = 0;
 var DIR_RIGHT = 1;
