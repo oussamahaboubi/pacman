@@ -236,8 +236,9 @@ class Ghost {
     }
   
     // Helper function to check if a node is in the open list
-    function isInOpenList(node, openList) {
-      return openList.hasOwnProperty(`${node.x},${node.y}`);
+    // (was checking the PriorityQueue object itself so it was always false..)
+    function isInOpenList(node, openSet) {
+      return openSet.hasOwnProperty(`${node.x},${node.y}`);
     }
   
     // Helper function to check if a node is in the closed list
@@ -248,8 +249,10 @@ class Ghost {
     // Create a priority queue to store nodes
     const openList = new PriorityQueue();
     const closedList = {};
+    const openSet = {}; // same nodes as openList but easier to check
     // Add the start node to the open list
     openList.enqueue(start, 0);
+    openSet[`${start.x},${start.y}`] = true;
   
     // Create an object to store the path cost from the start node to each node
     const gScore = {};
@@ -265,6 +268,7 @@ class Ghost {
     while (!openList.isEmpty()) {
       // Get the node with the lowest fScore from the open list
       const current = openList.dequeue();
+      delete openSet[`${current.x},${current.y}`];
 
       // Check if the current node is the target node
       if (current.x === target.x && current.y === target.y) {
@@ -314,7 +318,7 @@ class Ghost {
   
         // Check if the neighbor is not in the open list or has a lower gScore
         if (
-          !isInOpenList(neighbor, openList) ||
+          !isInOpenList(neighbor, openSet) ||
           tentativeGScore < gScore[`${neighbor.x},${neighbor.y}`]
         ) {
           // Update the gScore and fScore for the neighbor
@@ -327,6 +331,7 @@ class Ghost {
   
           // Add the neighbor to the open list
           openList.enqueue(neighbor, fScore[`${neighbor.x},${neighbor.y}`]);
+          openSet[`${neighbor.x},${neighbor.y}`] = true;
         }
       }
   
