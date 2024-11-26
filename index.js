@@ -215,6 +215,14 @@ class Ghost {
     // Draw the rectangle on the square
     c.fillRect(squareX - squareSize / 2, squareY - squareSize / 2, squareSize, squareSize);
   }
+  // draw the path found by A* (moved it here, it was inside findPath)
+  drawPath() {
+    for (let i = 0; i < this.path.length; i++) {
+      let p = this.path[i]
+      if (i == 0) this.draw_rect(p.x, p.y - 4, "red") // next step
+      else this.draw_rect(p.x, p.y - 4)
+    }
+  }
   draw() {
     c.beginPath();
     let { x, y } = this.position;
@@ -276,8 +284,7 @@ class Ghost {
         const path = [];
         let currentNode = current;
         while (cameFrom.hasOwnProperty(`${currentNode.x},${currentNode.y}`)) {
-          path.unshift(currentNode); 
-          if (keys.p.pressed) this.draw_rect(currentNode.x,currentNode.y-4)
+          path.unshift(currentNode);
           currentNode = cameFrom[`${currentNode.x},${currentNode.y}`];
         }
         return path;
@@ -355,8 +362,9 @@ class Ghost {
     let pacman = {x:~~(this.target.position.x),y:~~(this.target.position.y+4)}
     
     let path = this.findPath(grid, {x:xc,y:yc}, pacman);
-    if (keys.p.pressed && path.length>0) this.draw_rect(path[0].x,(path[0].y)-4,"red")
-    
+    this.path = path
+    if (keys.p.pressed) this.drawPath()
+
     let next=path[0]
     
     if (!next){
