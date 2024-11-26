@@ -377,28 +377,6 @@ class Ghost {
     if (next.x>x && ~~next.x!=~~x) this.position.x+=this.speed
     if (next.x<x && Math.abs(next.x - x)>0.1) this.position.x-=this.speed
     // if (keys.p.pressed) this.draw_rect(currentNode.x,currentNode.y-4)
-    //gotos adjacent square:
-    //todo: ghost movement
-    // if (this.path.length > 0) {
-    //   var target = this.path[this.currentPathIndex];
-    //   var dx = target.x - x;
-    //   var dy = target.y - y;
-    //   var angle = Math.atan2(dy, dx);
-    //   var velocityX = Math.cos(angle) * this.speed;
-    //   var velocityY = Math.sin(angle) * this.speed;
-
-    //   this.position.x += velocityX;
-    //   this.position.y += velocityY;
-
-    //   if (Math.abs(this.position.x - target.x) < 0.1 && Math.abs(this.position.y - target.y) < 0.1) {
-    //     this.currentPathIndex++;
-    //     if (this.currentPathIndex >= this.path.length) {
-    //       this.path = [];
-    //       this.currentPathIndex = 0;
-    //     }
-    //   }
-    // }
-
     this.draw();
   }
 }

@@ -23,15 +23,6 @@ var setDirFromEnum = function(dir,dirEnum) {
     else if (dirEnum == DIR_LEFT) { dir.x = -1; dir.y = 0; }
 };
 
-class Pathtile{
-    constructor({position,state=1})//state: 0 empty, 1 has pelet 2: has super pelet etc
-    {
-        this.position=position
-        this.state=state
-
-    }
-}
-
 // size of a square tile in pixels
 var tileSize =25;
 
