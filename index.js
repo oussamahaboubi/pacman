@@ -365,11 +365,22 @@ class Ghost {
     this.path = path
     if (keys.p.pressed) this.drawPath()
 
-    let next=path[0]
-    
-    if (!next){
+    // caught pacman ? (before it was "no path = caught" but that breaks if the target isnt pacman)
+    let dx = this.position.x - this.target.position.x
+    let dy = this.position.y - this.target.position.y
+    if (Math.sqrt(dx*dx + dy*dy) < 0.8) {
       gameover=true
+      this.draw()
+      alert('Game over! score: ' + score)
       return gameover
+    }
+
+    let next=path[0]
+
+    if (!next){
+      // already at the target, just stay there
+      this.draw()
+      return
     }
     
     if (next.y>y && ~~next.y!=~~y) this.position.y+=this.speed
