@@ -202,6 +202,7 @@ class Ghost {
     this.color = "red";
     this.path = [];
     this.currentPathIndex = 0;
+    this.dir = {x:0,y:0} // where the ghost is going (for the eyes)
   }
   draw_rect(x,y,color="blue"){
     // Define the size and position of each square
@@ -224,13 +225,35 @@ class Ghost {
     }
   }
   draw() {
-    c.beginPath();
     let { x, y } = this.position;
     let ghostPos = { x: w / 2 + tz * x + tz / 2, y: tz * y + tz * 4 + tz / 2 };
-    c.arc(ghostPos.x, ghostPos.y, this.radius, 0, Math.PI * 2);
+    let r = this.radius
+    let gx = ghostPos.x
+    let gy = ghostPos.y
+    // body: half circle on top + zigzag at the bottom
+    c.beginPath();
+    c.arc(gx, gy - r * 0.2, r, Math.PI, 0);
+    c.lineTo(gx + r, gy + r);
+    let step = (2 * r) / 6
+    for (let i = 1; i <= 6; i++) {
+      if (i % 2 == 1) c.lineTo(gx + r - step * i, gy + r * 0.6)
+      else c.lineTo(gx + r - step * i, gy + r)
+    }
+    c.closePath();
     c.fillStyle = this.color;
     c.fill();
-    c.closePath();
+    // eyes
+    c.fillStyle = "white"
+    c.beginPath()
+    c.arc(gx - r * 0.35, gy - r * 0.3, r * 0.3, 0, Math.PI * 2)
+    c.arc(gx + r * 0.35, gy - r * 0.3, r * 0.3, 0, Math.PI * 2)
+    c.fill()
+    // pupils look where the ghost goes
+    c.fillStyle = "blue"
+    c.beginPath()
+    c.arc(gx - r * 0.35 + this.dir.x * r * 0.12, gy - r * 0.3 + this.dir.y * r * 0.12, r * 0.15, 0, Math.PI * 2)
+    c.arc(gx + r * 0.35 + this.dir.x * r * 0.12, gy - r * 0.3 + this.dir.y * r * 0.12, r * 0.15, 0, Math.PI * 2)
+    c.fill()
   }
 
   findPath(grid, start, target) {
@@ -383,10 +406,22 @@ class Ghost {
       return
     }
     
-    if (next.y>y && ~~next.y!=~~y) this.position.y+=this.speed
-    if (next.y<y && Math.abs(next.y - y)>0.1 ) this.position.y-=this.speed
-    if (next.x>x && ~~next.x!=~~x) this.position.x+=this.speed
-    if (next.x<x && Math.abs(next.x - x)>0.1) this.position.x-=this.speed
+    if (next.y>y && ~~next.y!=~~y) {
+      this.position.y+=this.speed
+      this.dir = {x:0,y:1}
+    }
+    if (next.y<y && Math.abs(next.y - y)>0.1 ) {
+      this.position.y-=this.speed
+      this.dir = {x:0,y:-1}
+    }
+    if (next.x>x && ~~next.x!=~~x) {
+      this.position.x+=this.speed
+      this.dir = {x:1,y:0}
+    }
+    if (next.x<x && Math.abs(next.x - x)>0.1) {
+      this.position.x-=this.speed
+      this.dir = {x:-1,y:0}
+    }
     // if (keys.p.pressed) this.draw_rect(currentNode.x,currentNode.y-4)
     this.draw();
   }
