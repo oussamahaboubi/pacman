@@ -68,11 +68,18 @@ class Player {
         this.vertical = false
         this.turn = 0 // 0 no turn 1: starboard -1 : port (wanna turn)
         // this.direction="right"
+        this.dir = { x: 1, y: 0 } // last direction pacman moved
+        this.frame = 0 // for the mouth animation
     }
     draw() {
         c.beginPath()
         let pacman_pos = { x: w / 2 + tz * this.position.x + tz / 2, y: tz * this.position.y + tz * 4 + tz / 2 }
-        c.arc(pacman_pos.x, pacman_pos.y, this.radius, 0, Math.PI * 2)
+        // mouth opens and closes while moving
+        if (this.velocity.x != 0 || this.velocity.y != 0) this.frame++
+        let mouth = 0.25 * Math.PI * Math.abs(Math.sin(this.frame * 0.15))
+        let angle = Math.atan2(this.dir.y, this.dir.x)
+        c.moveTo(pacman_pos.x, pacman_pos.y)
+        c.arc(pacman_pos.x, pacman_pos.y, this.radius, angle + mouth, angle + Math.PI * 2 - mouth)
         c.fillStyle = this.color
         c.fill()
         c.closePath()
@@ -179,6 +186,11 @@ class Player {
             }
             this.position.x += this.velocity.x
         }
+        // remember direction (for drawing + the ghosts later)
+        if (this.velocity.x > 0) this.dir = { x: 1, y: 0 }
+        if (this.velocity.x < 0) this.dir = { x: -1, y: 0 }
+        if (this.velocity.y > 0) this.dir = { x: 0, y: 1 }
+        if (this.velocity.y < 0) this.dir = { x: 0, y: -1 }
         if (x < 0) {//tunnels
             this.position.x += 27
         }
