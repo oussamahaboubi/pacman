@@ -283,6 +283,7 @@ Map.prototype.drawmap = function(ctx,left,top,print) {
     // set colors
     ctx.fillStyle = print?"#333":this.wallFillColor;
     ctx.strokeStyle = print?"#333":this.wallStrokeColor;
+    ctx.lineWidth = 2;
 
     var x,y;
     var i,j;

@@ -1451,8 +1451,11 @@ var mapgen = function() {
     genRandom();
     var map = new Map(28,36,getTiles());
     map.name = "";
-    map.wallFillColor = randomColor();
-    map.wallStrokeColor = rgbString(hslToRgb(Math.random(), Math.random(), Math.random() * 0.4 + 0.6));
+    // blue walls like the arcade (x key still gives random colors)
+    map.wallFillColor = "#0a0a2e";
+    map.wallStrokeColor = "#3b4cff";
+    // map.wallFillColor = randomColor();
+    // map.wallStrokeColor = rgbString(hslToRgb(Math.random(), Math.random(), Math.random() * 0.4 + 0.6));
     map.pelletColor = "#ffb8ae";
     return map;
 };
