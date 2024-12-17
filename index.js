@@ -205,13 +205,14 @@ class Player {
 
 
 class Ghost {
-  constructor({ position, speed ,radius,player}) {
+  constructor({ position, speed ,radius,player,name="blinky",color="red"}) {
     this.position = position;
     this.speed = speed * tz / (10 * fps);
     this.velocity={x:0,y:0}
     this.target=player
     this.radius=radius
-    this.color = "red";
+    this.color = color;
+    this.name = name
     this.path = [];
     this.currentPathIndex = 0;
     this.dir = {x:0,y:0} // where the ghost is going (for the eyes)
@@ -227,6 +228,15 @@ class Ghost {
 
     // Draw the rectangle on the square
     c.fillRect(squareX - squareSize / 2, squareY - squareSize / 2, squareSize, squareSize);
+  }
+  // each ghost picks a different tile to go to, A* does the rest
+  getTarget() {
+    let pacman = {x:~~(this.target.position.x),y:~~(this.target.position.y+4)}
+    if (this.name == "blinky") {
+      // blinky just goes for pacman
+      return pacman
+    }
+    return pacman
   }
   // draw the path found by A* (moved it here, it was inside findPath)
   drawPath() {
@@ -394,9 +404,9 @@ class Ghost {
     
     let xc= ~~x
     let yc= ~~y
-    let pacman = {x:~~(this.target.position.x),y:~~(this.target.position.y+4)}
+    this.targetTile = this.getTarget()
     
-    let path = this.findPath(grid, {x:xc,y:yc}, pacman);
+    let path = this.findPath(grid, {x:xc,y:yc}, this.targetTile);
     this.path = path
     if (keys.p.pressed) this.drawPath()
 
@@ -474,8 +484,8 @@ var coords = { x: 13, y: 22 } //init positon 11 , 22
 const player = new Player({
     position: coords, speed: 3, radius: map.tileSize / 2
 })
-const pinky = new Ghost({
-    position: {x:1,y:0}, speed: 2, radius: map.tileSize / 2, player
+const blinky = new Ghost({
+    position: {x:1,y:0}, speed: 2, radius: map.tileSize / 2, player, name: "blinky", color: "red"
 })
 function animate() {
     if (gameover ){
@@ -497,7 +507,7 @@ function animate() {
     // draw the map and update the player
     draw_map(map, c)
     player.update(map)
-    pinky.update(map)
+    blinky.update(map)
 }
 
 animate()
