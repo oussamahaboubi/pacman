@@ -58,6 +58,24 @@ class PriorityQueue {
 
 
 
+// targets can end up inside a wall or outside the map (A* cant go there)
+// so just take the closest floor tile, checks the whole grid but its small so whatever
+function closestFloorTile(grid, tile) {
+    let best = null
+    let bestDist = 100000
+    for (let y = 0; y < grid.length; y++) {
+        for (let x = 0; x < grid[y].length; x++) {
+            if (grid[y][x] == -1) continue
+            let d = (x - tile.x) * (x - tile.x) + (y - tile.y) * (y - tile.y)
+            if (d < bestDist) {
+                bestDist = d
+                best = { x: x, y: y }
+            }
+        }
+    }
+    return best
+}
+
 class Player {
     constructor({ position, speed, radius }) {
         this.position = position
@@ -404,7 +422,7 @@ class Ghost {
     
     let xc= ~~x
     let yc= ~~y
-    this.targetTile = this.getTarget()
+    this.targetTile = closestFloorTile(grid, this.getTarget())
     
     let path = this.findPath(grid, {x:xc,y:yc}, this.targetTile);
     this.path = path
