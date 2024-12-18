@@ -259,6 +259,15 @@ class Ghost {
       let dir = this.target.dir
       return {x: pacman.x + 4 * dir.x, y: pacman.y + 4 * dir.y}
     }
+    if (this.name == "inky") {
+      // inky: take the tile 2 in front of pacman, then draw a line from blinky to it
+      // and double it. so he comes from the other side when blinky is behind pacman
+      let dir = this.target.dir
+      let two = {x: pacman.x + 2 * dir.x, y: pacman.y + 2 * dir.y}
+      let bx = ~~(blinky.position.x)
+      let by = ~~(blinky.position.y + 4)
+      return {x: two.x + (two.x - bx), y: two.y + (two.y - by)}
+    }
     return pacman
   }
   // draw the path found by A* (moved it here, it was inside findPath)
@@ -514,6 +523,10 @@ let pinkyStart = closestFloorTile(map.routes, {x:26, y:4}) // top right
 const pinky = new Ghost({
     position: {x:pinkyStart.x,y:pinkyStart.y-4}, speed: 2, radius: map.tileSize / 2, player, name: "pinky", color: "#ffb8ff"
 })
+let inkyStart = closestFloorTile(map.routes, {x:26, y:32}) // bottom right
+const inky = new Ghost({
+    position: {x:inkyStart.x,y:inkyStart.y-4}, speed: 2, radius: map.tileSize / 2, player, name: "inky", color: "#00ffff"
+})
 function animate() {
     if (gameover ){
       return false 
@@ -536,6 +549,7 @@ function animate() {
     player.update(map)
     blinky.update(map)
     pinky.update(map)
+    inky.update(map)
 }
 
 animate()
