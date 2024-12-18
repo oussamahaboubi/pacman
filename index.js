@@ -254,6 +254,11 @@ class Ghost {
       // blinky just goes for pacman
       return pacman
     }
+    if (this.name == "pinky") {
+      // pinky goes 4 tiles in front of pacman to cut him off
+      let dir = this.target.dir
+      return {x: pacman.x + 4 * dir.x, y: pacman.y + 4 * dir.y}
+    }
     return pacman
   }
   // draw the path found by A* (moved it here, it was inside findPath)
@@ -505,6 +510,10 @@ const player = new Player({
 const blinky = new Ghost({
     position: {x:1,y:0}, speed: 2, radius: map.tileSize / 2, player, name: "blinky", color: "red"
 })
+let pinkyStart = closestFloorTile(map.routes, {x:26, y:4}) // top right
+const pinky = new Ghost({
+    position: {x:pinkyStart.x,y:pinkyStart.y-4}, speed: 2, radius: map.tileSize / 2, player, name: "pinky", color: "#ffb8ff"
+})
 function animate() {
     if (gameover ){
       return false 
@@ -526,6 +535,7 @@ function animate() {
     draw_map(map, c)
     player.update(map)
     blinky.update(map)
+    pinky.update(map)
 }
 
 animate()
