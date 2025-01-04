@@ -279,12 +279,31 @@ class Ghost {
     return pacman
   }
   // draw the path found by A* (moved it here, it was inside findPath)
+  // with 4 ghosts the blue squares covered everything so now its a thin line in the ghost color
   drawPath() {
+    if (this.path.length == 0) return
+    c.strokeStyle = this.color
+    c.globalAlpha = 0.5
+    c.lineWidth = 3
+    c.beginPath()
+    c.moveTo(w / 2 + tz * this.position.x + tz / 2, tz * this.position.y + tz * 4 + tz / 2)
+    let last = null
     for (let i = 0; i < this.path.length; i++) {
       let p = this.path[i]
-      if (i == 0) this.draw_rect(p.x, p.y - 4, "red") // next step
-      else this.draw_rect(p.x, p.y - 4)
+      let px = w / 2 + tz * p.x + tz / 2
+      let py = tz * p.y + tz / 2
+      // path goes through the tunnel -> dont draw a line across the whole map
+      if (last != null && Math.abs(p.x - last.x) > 1) c.moveTo(px, py)
+      else c.lineTo(px, py)
+      last = p
     }
+    c.stroke()
+    c.globalAlpha = 1
+    // for (let i = 0; i < this.path.length; i++) {
+    //   let p = this.path[i]
+    //   if (i == 0) this.draw_rect(p.x, p.y - 4, "red") // next step
+    //   else this.draw_rect(p.x, p.y - 4)
+    // }
   }
   draw() {
     let { x, y } = this.position;
