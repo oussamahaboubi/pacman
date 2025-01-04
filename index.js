@@ -279,6 +279,35 @@ class Ghost {
     return pacman
   }
   // draw the path found by A* (moved it here, it was inside findPath)
+  // debug: dashed line from the ghost to the tile its going for + a box around that tile
+  drawTarget() {
+    let t = this.targetTile
+    let gx = w / 2 + tz * this.position.x + tz / 2
+    let gy = tz * this.position.y + tz * 4 + tz / 2
+    let tx = w / 2 + tz * t.x + tz / 2
+    let ty = tz * t.y + tz / 2
+    c.strokeStyle = this.color
+    c.lineWidth = 1.5
+    c.setLineDash([4, 4])
+    c.beginPath()
+    c.moveTo(gx, gy)
+    c.lineTo(tx, ty)
+    c.stroke()
+    c.setLineDash([])
+    // the corners of the box (like a camera focus thing)
+    let s = tz / 2 + 3 // half size
+    let l = 6 // length of each corner line
+    c.beginPath()
+    // top left
+    c.moveTo(tx - s, ty - s + l); c.lineTo(tx - s, ty - s); c.lineTo(tx - s + l, ty - s)
+    // top right
+    c.moveTo(tx + s - l, ty - s); c.lineTo(tx + s, ty - s); c.lineTo(tx + s, ty - s + l)
+    // bottom right
+    c.moveTo(tx + s, ty + s - l); c.lineTo(tx + s, ty + s); c.lineTo(tx + s - l, ty + s)
+    // bottom left
+    c.moveTo(tx - s + l, ty + s); c.lineTo(tx - s, ty + s); c.lineTo(tx - s, ty + s - l)
+    c.stroke()
+  }
   // with 4 ghosts the blue squares covered everything so now its a thin line in the ghost color
   drawPath() {
     if (this.path.length == 0) return
@@ -467,7 +496,10 @@ class Ghost {
     
     let path = this.findPath(grid, {x:xc,y:yc}, this.targetTile);
     this.path = path
-    if (keys.p.pressed) this.drawPath()
+    if (keys.p.pressed) {
+      this.drawPath()
+      this.drawTarget()
+    }
 
     // caught pacman ? (before it was "no path = caught" but that breaks if the target isnt pacman)
     let dx = this.position.x - this.target.position.x
