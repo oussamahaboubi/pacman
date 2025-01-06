@@ -308,6 +308,30 @@ class Ghost {
     c.moveTo(tx - s + l, ty + s); c.lineTo(tx - s, ty + s); c.lineTo(tx - s, ty + s - l)
     c.stroke()
   }
+  // extra debug stuff to see how each ghost picks its target
+  drawHelpers() {
+    let pacman = {x:~~(this.target.position.x),y:~~(this.target.position.y+4)}
+    let dir = this.target.dir
+    c.strokeStyle = this.color
+    c.fillStyle = this.color
+    c.lineWidth = 1
+    c.font = "bold 12px monospace"
+    c.textAlign = "center"
+    c.textBaseline = "middle"
+    if (this.name == "pinky") {
+      // numbered boxes on the 4 tiles in front of pacman
+      c.setLineDash([2, 2])
+      for (let i = 1; i <= 4; i++) {
+        let bx = w / 2 + tz * (pacman.x + i * dir.x)
+        let by = tz * (pacman.y + i * dir.y)
+        c.strokeRect(bx + 2, by + 2, tz - 4, tz - 4)
+        c.fillText(i, bx + tz / 2, by + tz / 2 + 1)
+      }
+      c.setLineDash([])
+    }
+    c.textAlign = "start" // put it back
+    c.textBaseline = "alphabetic"
+  }
   // with 4 ghosts the blue squares covered everything so now its a thin line in the ghost color
   drawPath() {
     if (this.path.length == 0) return
@@ -499,6 +523,7 @@ class Ghost {
     if (keys.p.pressed) {
       this.drawPath()
       this.drawTarget()
+      this.drawHelpers()
     }
 
     // caught pacman ? (before it was "no path = caught" but that breaks if the target isnt pacman)
