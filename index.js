@@ -273,6 +273,7 @@ class Ghost {
       let dx = pacman.x - ~~(this.position.x)
       let dy = pacman.y - ~~(this.position.y + 4)
       let dist = Math.sqrt(dx*dx + dy*dy)
+      this.goingToCorner = dist <= 8 // for the label
       if (dist > 8) return pacman
       else return {x: 0, y: 35} // bottom left corner
     }
@@ -356,6 +357,20 @@ class Ghost {
       c.stroke()
       c.setLineDash([])
     }
+    // name tag above the ghost
+    let lx = w / 2 + tz * this.position.x + tz / 2
+    let ly = tz * this.position.y + tz * 4 - tz * 0.6
+    let label = this.name.toUpperCase()
+    if (this.name == "pinky") label = "4 AHEAD"
+    if (this.name == "inky") label = "BOTH SIDES"
+    if (this.name == "clyde" && this.goingToCorner) label = "CORNER"
+    let tw = c.measureText(label).width + 8
+    c.fillStyle = "rgba(0,0,0,0.7)"
+    c.fillRect(lx - tw / 2, ly - 9, tw, 16)
+    c.strokeStyle = this.color
+    c.strokeRect(lx - tw / 2, ly - 9, tw, 16)
+    c.fillStyle = this.color
+    c.fillText(label, lx, ly)
     c.textAlign = "start" // put it back
     c.textBaseline = "alphabetic"
   }
