@@ -329,6 +329,33 @@ class Ghost {
       }
       c.setLineDash([])
     }
+    if (this.name == "inky") {
+      // line from blinky through the tile 2 in front of pacman (inky's target is at the end)
+      let two = {x: pacman.x + 2 * dir.x, y: pacman.y + 2 * dir.y}
+      let twoX = w / 2 + tz * two.x + tz / 2
+      let twoY = tz * two.y + tz / 2
+      let bx = w / 2 + tz * blinky.position.x + tz / 2
+      let by = tz * blinky.position.y + tz * 4 + tz / 2
+      c.strokeStyle = "red"
+      c.setLineDash([2, 4])
+      c.beginPath()
+      c.moveTo(bx, by)
+      c.lineTo(twoX, twoY)
+      c.stroke()
+      c.setLineDash([])
+      c.strokeStyle = this.color
+      c.strokeRect(twoX - tz / 2 + 3, twoY - tz / 2 + 3, tz - 6, tz - 6)
+    }
+    if (this.name == "clyde") {
+      // the 8 tiles circle, if pacman is inside it clyde goes back to his corner
+      let cx = w / 2 + tz * this.position.x + tz / 2
+      let cy = tz * this.position.y + tz * 4 + tz / 2
+      c.setLineDash([2, 5])
+      c.beginPath()
+      c.arc(cx, cy, 8 * tz, 0, Math.PI * 2)
+      c.stroke()
+      c.setLineDash([])
+    }
     c.textAlign = "start" // put it back
     c.textBaseline = "alphabetic"
   }
