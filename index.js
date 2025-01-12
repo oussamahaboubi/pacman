@@ -695,21 +695,25 @@ window.addEventListener('keydown', ({ key }) => {
         case 'Escape':
             keys.esc.pressed= !keys.esc.pressed
             break //forgot this, pause was making pacman go up
+        case 'ArrowUp': // arrows do the same as zqsd
         case 'z':
             keys.z.pressed = true
             keys.s.pressed = false
             laskey = "z"
             break
+        case 'ArrowLeft':
         case 'q':
             keys.q.pressed = true
             keys.d.pressed = false
             laskey = 'q'
             break
+        case 'ArrowDown':
         case 's':
             keys.s.pressed = true
             keys.z.pressed = false
             laskey = 's'
             break
+        case 'ArrowRight':
         case 'd':
             keys.d.pressed = true
             keys.q.pressed = false
