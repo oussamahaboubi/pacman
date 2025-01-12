@@ -640,22 +640,22 @@ var tz = map.tileSize
 var coords = { x: 13, y: 22 } //init positon 11 , 22
 // //offset: x=x+1 y=y+4
 const player = new Player({
-    position: coords, speed: 3, radius: map.tileSize / 2
+    position: coords, speed: 3, radius: map.tileSize * 0.7
 })
 const blinky = new Ghost({
-    position: {x:1,y:0}, speed: 2, radius: map.tileSize / 2, player, name: "blinky", color: "red"
+    position: {x:1,y:0}, speed: 2, radius: map.tileSize * 0.7, player, name: "blinky", color: "red"
 })
 let pinkyStart = closestFloorTile(map.routes, {x:26, y:4}) // top right
 const pinky = new Ghost({
-    position: {x:pinkyStart.x,y:pinkyStart.y-4}, speed: 2, radius: map.tileSize / 2, player, name: "pinky", color: "#ffb8ff"
+    position: {x:pinkyStart.x,y:pinkyStart.y-4}, speed: 2, radius: map.tileSize * 0.7, player, name: "pinky", color: "#ffb8ff"
 })
 let inkyStart = closestFloorTile(map.routes, {x:26, y:32}) // bottom right
 const inky = new Ghost({
-    position: {x:inkyStart.x,y:inkyStart.y-4}, speed: 2, radius: map.tileSize / 2, player, name: "inky", color: "#00ffff"
+    position: {x:inkyStart.x,y:inkyStart.y-4}, speed: 2, radius: map.tileSize * 0.7, player, name: "inky", color: "#00ffff"
 })
 let clydeStart = closestFloorTile(map.routes, {x:1, y:32}) // bottom left
 const clyde = new Ghost({
-    position: {x:clydeStart.x,y:clydeStart.y-4}, speed: 2, radius: map.tileSize / 2, player, name: "clyde", color: "#ffb852"
+    position: {x:clydeStart.x,y:clydeStart.y-4}, speed: 2, radius: map.tileSize * 0.7, player, name: "clyde", color: "#ffb852"
 })
 function animate() {
     if (gameover ){
