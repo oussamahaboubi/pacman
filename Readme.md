@@ -5,7 +5,7 @@ This project is a Pac-Man game implemented in JavaScript. It features a playable
 ## Features
 
 - Playable Pac-Man character
-- Ghosts with A* pathfinding algorithm
+- 4 ghosts with A* pathfinding, each one goes for a different target tile
 - Procedurally generated maze
 - Adjustable game settings (e.g., grid visibility, wall colors)
 
@@ -33,7 +33,8 @@ You can Try it out here: https://da-hater.github.io/pacman/
 - `d`: Move right
 - `x`: Change wall colors
 - `g`: Toggle grid visibility
-- `p`: Toggle pathfinding visualization
+- arrow keys work too
+- `p`: Show the ghost paths and targets
 - `Escape`: Pause/Resume the game
 
 ## References
@@ -45,6 +46,15 @@ The wall drawing in `Map.js` also comes from his [pacman](https://github.com/sha
 ## Algorithms
 
 The ghosts in this game use the A* pathfinding algorithm to navigate the maze and chase the player.
+A* always does the same thing, the only difference between the ghosts is the target tile they give it:
+
+- **Blinky** (red): pacman's tile
+- **Pinky** (pink): 4 tiles in front of pacman, to cut him off
+- **Inky** (cyan): take the tile 2 in front of pacman and double the vector from blinky to it, so he comes from the other side
+- **Clyde** (orange): chases pacman when he's more than 8 tiles away, otherwise goes back to his corner
+
+If a target falls inside a wall it takes the closest floor tile.
+Press `p` to see each ghost's path, its target and the lines used to compute it.
 
 ## License
 
