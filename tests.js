@@ -1,0 +1,100 @@
+// very simple tests, no library. open tests.html
+// the game is running in the background so pause it first
+keys.esc.pressed = true
+window.alert = function () { } // game over alert would block everything
+
+var results = []
+
+function test(name, fn) {
+    try {
+        fn()
+        results.push({ name: name, ok: true })
+    } catch (e) {
+        results.push({ name: name, ok: false, msg: e.message })
+    }
+    // reset stuff the test could have changed
+    gameover = false
+}
+
+function assert(cond, msg) {
+    if (!cond) throw new Error(msg || "assert failed")
+}
+
+// fake pacman so we can put it anywhere
+function fakePacman(x, y, dir) {
+    return { position: { x: x, y: y - 4 }, dir: dir || { x: 1, y: 0 } }
+}
+
+function tileOf(obj) {
+    return { x: ~~(obj.position.x), y: ~~(obj.position.y + 4) }
+}
+
+// ---------- tests ----------
+
+test("closestFloorTile gives a floor tile", function () {
+    let t = closestFloorTile(map.routes, { x: 0, y: 0 }) // top left is always wall
+    assert(map.routes[t.y][t.x] != -1, "got a wall " + t.x + "," + t.y)
+    let t2 = closestFloorTile(map.routes, { x: 50, y: 50 }) // outside the map
+    assert(map.routes[t2.y][t2.x] != -1, "got a wall " + t2.x + "," + t2.y)
+})
+
+test("closestFloorTile keeps a floor tile as it is", function () {
+    let floor = closestFloorTile(map.routes, { x: 1, y: 4 })
+    let again = closestFloorTile(map.routes, floor)
+    assert(floor.x == again.x && floor.y == again.y)
+})
+
+test("A* finds a path between two corners", function () {
+    let g = new Ghost({ position: { x: 1, y: 0 }, speed: 2, radius: 10, player: fakePacman(1, 4) })
+    let a = closestFloorTile(map.routes, { x: 1, y: 4 })
+    let b = closestFloorTile(map.routes, { x: 26, y: 32 })
+    let path = g.findPath(map.routes, a, b)
+    assert(path.length > 0, "no path")
+    let last = path[path.length - 1]
+    assert(last.x == b.x && last.y == b.y, "path doesnt end on the target")
+    // every step should be next to the one before (or a tunnel jump)
+    let prev = a
+    for (let i = 0; i < path.length; i++) {
+        let d = Math.abs(path[i].x - prev.x) + Math.abs(path[i].y - prev.y)
+        assert(d == 1 || d == 27, "step " + i + " jumps")
+        prev = path[i]
+    }
+})
+
+test("blinky targets pacman", function () {
+    let p = fakePacman(6, 20)
+    let g = new Ghost({ position: { x: 1, y: 0 }, speed: 2, radius: 10, player: p, name: "blinky" })
+    let t = g.getTarget()
+    assert(t.x == 6 && t.y == 20, "got " + t.x + "," + t.y)
+})
+
+test("pinky targets 4 tiles ahead", function () {
+    let p = fakePacman(6, 20, { x: 0, y: -1 })
+    let g = new Ghost({ position: { x: 1, y: 0 }, speed: 2, radius: 10, player: p, name: "pinky" })
+    let t = g.getTarget()
+    assert(t.x == 6 && t.y == 16, "got " + t.x + "," + t.y)
+})
+
+test("clyde goes to his corner when close", function () {
+    let p = fakePacman(6, 20)
+    let g = new Ghost({ position: { x: 8, y: 16 }, speed: 2, radius: 10, player: p, name: "clyde" })
+    let t = g.getTarget()
+    assert(t.x == 0 && t.y == 35, "got " + t.x + "," + t.y)
+    g.position = { x: 26, y: 0 } // far away
+    t = g.getTarget()
+    assert(t.x == 6 && t.y == 20, "got " + t.x + "," + t.y)
+})
+
+// ---------- show results ----------
+let html = ""
+let passed = 0
+for (let r of results) {
+    if (r.ok) {
+        html += '<div class="ok">PASS ' + r.name + '</div>'
+        passed++
+    }
+    else html += '<div class="fail">FAIL ' + r.name + ' -> ' + r.msg + '</div>'
+}
+html += "<p>" + passed + " / " + results.length + " passed</p>"
+document.getElementById("results").innerHTML = html
+console.log(passed + " / " + results.length + " tests passed")
