@@ -85,6 +85,44 @@ test("clyde goes to his corner when close", function () {
     assert(t.x == 6 && t.y == 20, "got " + t.x + "," + t.y)
 })
 
+// ghosts were getting stuck at the edge of the map when going through the tunnel
+// (shaking between x=26.9 and 27 forever). try a bunch of speeds / start positions
+function findTunnelRow() {
+    for (let y = 0; y < map.routes.length; y++) {
+        if (map.routes[y][0] != -1 && map.routes[y][27] != -1) return y
+    }
+    return -1
+}
+
+test("ghost goes through the tunnel (left to right side and back)", function () {
+    let ty = findTunnelRow()
+    assert(ty != -1, "no tunnel in this maze, reload")
+    let speeds = [1, 2, 3]
+    let offsets = [0, 0.1, 0.25, 0.5, 0.77]
+    for (let s = 0; s < speeds.length; s++) {
+        for (let o = 0; o < offsets.length; o++) {
+            // going right, pacman is on the left side
+            let g = new Ghost({ position: { x: 23 + offsets[o], y: ty - 4 }, speed: speeds[s], radius: 10, player: fakePacman(3, ty) })
+            let crossed = false
+            for (let i = 0; i < 400; i++) {
+                g.update(map)
+                if (g.position.x < 10) crossed = true
+            }
+            gameover = false
+            assert(crossed, "stuck going right, speed " + speeds[s] + " start " + (23 + offsets[o]) + " x=" + g.position.x.toFixed(2))
+            // going left, pacman on the right side
+            g = new Ghost({ position: { x: 4 + offsets[o], y: ty - 4 }, speed: speeds[s], radius: 10, player: fakePacman(24, ty) })
+            crossed = false
+            for (let i = 0; i < 400; i++) {
+                g.update(map)
+                if (g.position.x > 17) crossed = true
+            }
+            gameover = false
+            assert(crossed, "stuck going left, speed " + speeds[s] + " start " + (4 + offsets[o]) + " x=" + g.position.x.toFixed(2))
+        }
+    }
+})
+
 // ---------- show results ----------
 let html = ""
 let passed = 0
