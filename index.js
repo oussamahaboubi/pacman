@@ -550,8 +550,9 @@ class Ghost {
   }
 
   update(map) {
-    if (this.position.x < 1) this.position.x = 27;
-    else if (this.position.x > 27) this.position.x = 1;
+    // tunnel (was < 1 and > 27 before, it skipped the edge tiles)
+    if (this.position.x < 0) this.position.x = 27;
+    else if (this.position.x > 27) this.position.x = 0;
     var grid = map.routes;
     var x = this.position.x;
     var y = this.position.y + 4; // no need for 4 ?
@@ -594,11 +595,17 @@ class Ghost {
       this.position.y-=this.speed
       this.dir = {x:0,y:-1}
     }
-    if (next.x>x && ~~next.x!=~~x) {
+    // when the next tile is on the other side of the tunnel (0 <-> 27) it is actually
+    // right next to us, before the ghost went the wrong way and got stuck shaking at the edge
+    let nx = next.x
+    if (next.x - xc > 1) nx = xc - 1
+    if (next.x - xc < -1) nx = xc + 1
+
+    if (nx>x && ~~nx!=~~x) {
       this.position.x+=this.speed
       this.dir = {x:1,y:0}
     }
-    if (next.x<x && Math.abs(next.x - x)>0.1) {
+    if (nx<x && Math.abs(nx - x)>0.1) {
       this.position.x-=this.speed
       this.dir = {x:-1,y:0}
     }
