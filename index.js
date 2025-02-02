@@ -582,9 +582,14 @@ class Ghost {
     let next=path[0]
 
     if (!next){
-      // already at the target, just stay there
-      this.draw()
-      return
+      // already on the target tile but maybe not in the middle of it
+      // (ghost was stopping next to pacman without catching him), so go to the middle
+      if (xc == this.targetTile.x && yc == this.targetTile.y) next = this.targetTile
+      else {
+        // no path at all, dont move
+        this.draw()
+        return
+      }
     }
     
     if (next.y>y && ~~next.y!=~~y) {

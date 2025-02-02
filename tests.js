@@ -123,6 +123,30 @@ test("ghost goes through the tunnel (left to right side and back)", function () 
     }
 })
 
+// found this one while testing the tunnel: a ghost coming from the right/bottom
+// stops right next to pacman and never catches him (same tile because of ~~)
+test("ghost catches pacman standing still (from every side)", function () {
+    // find a spot with 3 floor tiles on each side
+    let spot = null
+    for (let y = 4; y < 33 && spot == null; y++) {
+        for (let x = 3; x < 25 && spot == null; x++) {
+            let ok = true
+            for (let i = -3; i <= 3; i++) {
+                if (map.routes[y][x + i] == -1) ok = false
+            }
+            if (ok) spot = { x: x, y: y }
+        }
+    }
+    assert(spot != null, "no straight corridor found ??")
+    let starts = [-3, 3]
+    for (let i = 0; i < starts.length; i++) {
+        let g = new Ghost({ position: { x: spot.x + starts[i], y: spot.y - 4 }, speed: 2, radius: 10, player: fakePacman(spot.x, spot.y) })
+        gameover = false
+        for (let f = 0; f < 200 && !gameover; f++) g.update(map)
+        assert(gameover, "not caught coming from " + (starts[i] < 0 ? "left" : "right") + ", ghost x=" + g.position.x.toFixed(2))
+    }
+})
+
 // ---------- show results ----------
 let html = ""
 let passed = 0
