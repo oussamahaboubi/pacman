@@ -719,6 +719,27 @@ function animate() {
     clyde.update(map)
 }
 
+// swipe on phones
+var touchStart = null
+window.addEventListener('touchstart', function (e) {
+    touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY }
+})
+window.addEventListener('touchend', function (e) {
+    if (touchStart == null) return
+    let dx = e.changedTouches[0].clientX - touchStart.x
+    let dy = e.changedTouches[0].clientY - touchStart.y
+    touchStart = null
+    if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return // just a tap
+    if (Math.abs(dx) > Math.abs(dy)) {
+        if (dx > 0) laskey = 'd'
+        else laskey = 'q'
+    }
+    else {
+        if (dy > 0) laskey = 's'
+        else laskey = 'z'
+    }
+})
+
 resize()
 animate()
 
