@@ -1,7 +1,10 @@
 const canvas = document.querySelector('canvas')
 const c = canvas.getContext('2d')
-canvas.width = innerWidth
-canvas.height = innerHeight
+// canvas.width = innerWidth
+// canvas.height = innerHeight
+var scale = 1 // the map is drawn at 25px tiles then scaled to fit the screen
+var offsetX = 0
+var offsetY = 0
 var show_grid = false
 const fps = 60
 var gameover=false
@@ -625,7 +628,8 @@ function init_map() {
     map = mapgen()
     tilesize = map.tileSize
     // map.getpathtiles()
-    w = 28 * tilesize * 2
+    // w = 28 * tilesize * 2
+    w = 0 // w/2 was used everywhere to move the map to the middle, now resize() does it with a translate
     h = 36 * tilesize
     // canvas.width = w
     // canvas.height = h
@@ -646,6 +650,24 @@ function draw_map(map, context) {
     map.draw_pelets(context, w / 2, 0)
     if (show_grid) map.draw_grid(context, w / 2, 0);
 }
+// fit the whole map (28x36 tiles) in the window and keep the aspect ratio
+function resize() {
+    let dpr = window.devicePixelRatio || 1 // so it isnt blurry on phones
+    // innerWidth was wrong on phones (the canvas itself made the page bigger), clientWidth works
+    let sw = document.documentElement.clientWidth
+    let sh = document.documentElement.clientHeight
+    canvas.width = sw * dpr
+    canvas.height = sh * dpr
+    canvas.style.width = sw + "px"
+    canvas.style.height = sh + "px"
+    let mapW = 28 * tileSize
+    let mapH = 36 * tileSize
+    scale = Math.min(sw / mapW, sh / mapH) * dpr
+    offsetX = (canvas.width - mapW * scale) / 2
+    offsetY = (canvas.height - mapH * scale) / 2
+}
+window.addEventListener('resize', resize)
+
 // call init_map before starting the animation loop
 var map = init_map();
 var tz = map.tileSize
@@ -684,7 +706,9 @@ function animate() {
     }, 1000 / fps);
     // requestAnimationFrame(animate);
     // clear the canvas at each frame
+    c.setTransform(1, 0, 0, 1, 0, 0)
     c.clearRect(0, 0, canvas.width, canvas.height)
+    c.setTransform(scale, 0, 0, scale, offsetX, offsetY)
     
     // draw the map and update the player
     draw_map(map, c)
@@ -695,6 +719,7 @@ function animate() {
     clyde.update(map)
 }
 
+resize()
 animate()
 
 

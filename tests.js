@@ -147,6 +147,18 @@ test("ghost catches pacman standing still (from every side)", function () {
     }
 })
 
+test("map fits in the screen and is centered", function () {
+    resize()
+    let mapW = 28 * tileSize * scale
+    let mapH = 36 * tileSize * scale
+    assert(mapW <= canvas.width + 1, "too wide " + mapW + " > " + canvas.width)
+    assert(mapH <= canvas.height + 1, "too tall " + mapH + " > " + canvas.height)
+    assert(offsetX > -1 && offsetY > -1, "offset negative")
+    // centered: same space on both sides
+    assert(Math.abs(offsetX - (canvas.width - mapW - offsetX)) < 1, "not centered x")
+    assert(Math.abs(offsetY - (canvas.height - mapH - offsetY)) < 1, "not centered y")
+})
+
 // ---------- show results ----------
 let html = ""
 let passed = 0
