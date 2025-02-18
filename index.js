@@ -23,8 +23,7 @@ function updateScore() {
 
 function checkWin() {
     if (score === totalPellets) {
-        gameover = true;
-        alert('You win!');
+        gameState = "win"
     }
 }
 
@@ -578,7 +577,6 @@ class Ghost {
     if (Math.sqrt(dx*dx + dy*dy) < 0.8) {
       gameover=true
       this.draw()
-      alert('Game over! score: ' + score)
       return gameover
     }
 
@@ -668,39 +666,60 @@ function resize() {
 }
 window.addEventListener('resize', resize)
 
-// call init_map before starting the animation loop
-var map = init_map();
-var tz = map.tileSize
+var map
+var tz = tileSize
+var player, blinky, pinky, inky, clyde
+var gameState = "playing" // playing, paused, over, win
+
+// makes a new maze and puts everyone back (also used to restart)
+function newGame() {
+map = init_map();
+score = 0
+gameover = false
+laskey = ''
+updateScore()
 var coords = { x: 13, y: 22 } //init positon 11 , 22
 // //offset: x=x+1 y=y+4
-const player = new Player({
+player = new Player({
     position: coords, speed: 3, radius: map.tileSize * 0.7
 })
-const blinky = new Ghost({
+blinky = new Ghost({
     position: {x:1,y:0}, speed: 2, radius: map.tileSize * 0.7, player, name: "blinky", color: "red"
 })
 let pinkyStart = closestFloorTile(map.routes, {x:26, y:4}) // top right
-const pinky = new Ghost({
+pinky = new Ghost({
     position: {x:pinkyStart.x,y:pinkyStart.y-4}, speed: 2, radius: map.tileSize * 0.7, player, name: "pinky", color: "#ffb8ff"
 })
 let inkyStart = closestFloorTile(map.routes, {x:26, y:32}) // bottom right
-const inky = new Ghost({
+inky = new Ghost({
     position: {x:inkyStart.x,y:inkyStart.y-4}, speed: 2, radius: map.tileSize * 0.7, player, name: "inky", color: "#00ffff"
 })
 let clydeStart = closestFloorTile(map.routes, {x:1, y:32}) // bottom left
-const clyde = new Ghost({
+clyde = new Ghost({
     position: {x:clydeStart.x,y:clydeStart.y-4}, speed: 2, radius: map.tileSize * 0.7, player, name: "clyde", color: "#ffb852"
 })
-function animate() {
-    if (gameover ){
-      return false 
-    }
-    if (keys.esc.pressed) {
-      // Request animation frame to keep checking if animation should resume
-      requestAnimationFrame(animate);
-      return; // Exit the function without executing the animation logic
-    }
+}
+newGame()
 
+// box in the middle of the map with some text
+function drawMessage(title, sub, color) {
+    let cx = 14 * tz
+    let cy = 17.5 * tz
+    c.fillStyle = "rgba(0,0,0,0.8)"
+    c.fillRect(cx - 200, cy - 60, 400, 120)
+    c.strokeStyle = color
+    c.lineWidth = 3
+    c.strokeRect(cx - 200, cy - 60, 400, 120)
+    c.textAlign = "center"
+    c.fillStyle = color
+    c.font = "bold 40px monospace"
+    c.fillText(title, cx, cy)
+    c.fillStyle = "white"
+    c.font = "16px monospace"
+    c.fillText(sub, cx, cy + 35)
+    c.textAlign = "start"
+}
+function animate() {
     setTimeout(() => {
         requestAnimationFrame(animate);
     }, 1000 / fps);
@@ -712,11 +731,25 @@ function animate() {
     
     // draw the map and update the player
     draw_map(map, c)
-    player.update(map)
-    blinky.update(map)
-    pinky.update(map)
-    inky.update(map)
-    clyde.update(map)
+    if (gameState == "playing") {
+        player.update(map)
+        blinky.update(map)
+        pinky.update(map)
+        inky.update(map)
+        clyde.update(map)
+        if (gameover && gameState == "playing") gameState = "over"
+    }
+    else {
+        // not moving, just draw them
+        player.draw()
+        blinky.draw()
+        pinky.draw()
+        inky.draw()
+        clyde.draw()
+    }
+    if (gameState == "paused") drawMessage("PAUSED", "press escape", "white")
+    if (gameState == "over") drawMessage("GAME OVER", "score: " + score + " - press enter", "red")
+    if (gameState == "win") drawMessage("YOU WIN!", "score: " + score + " - press enter", "yellow")
 }
 
 // swipe on phones
@@ -751,8 +784,15 @@ window.addEventListener('keydown', ({ key }) => {
     // console.log(key)
     switch (key) {
         case 'Escape':
-            keys.esc.pressed= !keys.esc.pressed
+            if (gameState == "playing") gameState = "paused"
+            else if (gameState == "paused") gameState = "playing"
             break //forgot this, pause was making pacman go up
+        case 'Enter':
+            if (gameState == "over" || gameState == "win") {
+                newGame()
+                gameState = "playing"
+            }
+            break
         case 'ArrowUp': // arrows do the same as zqsd
         case 'z':
             keys.z.pressed = true

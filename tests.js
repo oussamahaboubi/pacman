@@ -1,7 +1,6 @@
 // very simple tests, no library. open tests.html
 // the game is running in the background so pause it first
-keys.esc.pressed = true
-window.alert = function () { } // game over alert would block everything
+gameState = "paused"
 
 var results = []
 
