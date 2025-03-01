@@ -669,7 +669,7 @@ window.addEventListener('resize', resize)
 var map
 var tz = tileSize
 var player, blinky, pinky, inky, clyde
-var gameState = "playing" // playing, paused, over, win
+var gameState = "menu" // menu, playing, paused, over, win
 
 // makes a new maze and puts everyone back (also used to restart)
 function newGame() {
@@ -729,6 +729,10 @@ function animate() {
     c.clearRect(0, 0, canvas.width, canvas.height)
     c.setTransform(scale, 0, 0, scale, offsetX, offsetY)
     
+    if (gameState == "menu") {
+        drawMenu()
+        return
+    }
     // draw the map and update the player
     draw_map(map, c)
     if (gameState == "playing") {
@@ -749,6 +753,7 @@ function animate() {
     }
     if (gameState == "paused") drawMessage("PAUSED", "press escape", "white")
     if (gameState == "over") drawMessage("GAME OVER", "score: " + score + " - press enter", "red")
+    // (enter goes back to the menu)
     if (gameState == "win") drawMessage("YOU WIN!", "score: " + score + " - press enter", "yellow")
 }
 
@@ -788,9 +793,10 @@ window.addEventListener('keydown', ({ key }) => {
             else if (gameState == "paused") gameState = "playing"
             break //forgot this, pause was making pacman go up
         case 'Enter':
-            if (gameState == "over" || gameState == "win") {
-                newGame()
-                gameState = "playing"
+            if (gameState == "menu") startGame()
+            else if (gameState == "over" || gameState == "win") {
+                gameState = "menu" // back to the menu like the arcade
+                menuTimer = 0
             }
             break
         case 'ArrowUp': // arrows do the same as zqsd
