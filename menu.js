@@ -5,6 +5,8 @@ var menuTimer = 0 // counts frames, for blinking stuff
 var menuItems = ["START", "DEBUG LINES", "HOW TO PLAY"]
 var menuSelected = 0
 var showHelp = false
+var menuGhosts = null // made the first time the menu is drawn (Ghost class is in index.js)
+var menuInfo = ["CHASES YOU", "4 TILES AHEAD", "BOTH SIDES", "SHY (8 TILES)"]
 
 function drawMenu() {
     menuTimer++
@@ -30,6 +32,54 @@ function drawMenu() {
     c.font = "bold 20px monospace"
     c.fillStyle = "white"
     c.fillText("A* GHOSTS", cx, 7.5 * tz)
+
+    // ghosts and what they do, showing up one by one
+    if (menuGhosts == null) {
+        menuGhosts = []
+        let names = ["blinky", "pinky", "inky", "clyde"]
+        let colors = ["red", "#ffb8ff", "#00ffff", "#ffb852"]
+        for (let i = 0; i < 4; i++) {
+            let g = new Ghost({ position: { x: 0, y: 0 }, speed: 0, radius: tz * 0.7, player: null, name: names[i], color: colors[i] })
+            g.dir = { x: 1, y: 0 }
+            menuGhosts.push(g)
+        }
+    }
+    c.font = "bold 16px monospace"
+    c.fillStyle = "white"
+    c.fillText("CHARACTER  /  TARGET", cx, 10.5 * tz)
+    for (let i = 0; i < 4; i++) {
+        if (menuTimer < 40 * (i + 1)) break
+        let g = menuGhosts[i]
+        let row = 12.5 + i * 1.8
+        g.position = { x: 6, y: row - 4 - 0.3 }
+        g.draw()
+        c.textAlign = "start"
+        c.font = "bold 18px monospace"
+        c.fillStyle = g.color
+        c.fillText(g.name.toUpperCase(), 8 * tz, row * tz)
+        c.fillStyle = "white"
+        c.fillText(menuInfo[i], 14 * tz, row * tz)
+        c.textAlign = "center"
+    }
+
+    // pacman running away from the ghosts at the bottom
+    c.save()
+    c.beginPath()
+    c.rect(0, 0, 28 * tz, 36 * tz) // dont draw outside the map
+    c.clip()
+    let runX = (menuTimer * 3) % (40 * tz) - 6 * tz
+    let mouth = 0.25 * Math.PI * Math.abs(Math.sin(menuTimer * 0.15))
+    c.fillStyle = "yellow"
+    c.beginPath()
+    c.moveTo(runX, 19.5 * tz)
+    c.arc(runX, 19.5 * tz, tz * 0.7, mouth, Math.PI * 2 - mouth)
+    c.fill()
+    for (let i = 0; i < 4; i++) {
+        let g = menuGhosts[i]
+        g.position = { x: (runX / tz) - 3 - i * 1.6, y: 19.5 - 4 - 0.5 }
+        g.draw()
+    }
+    c.restore()
 
     // options
     c.font = "bold 24px monospace"
