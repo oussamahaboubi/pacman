@@ -787,14 +787,17 @@ animate()
 window.addEventListener('keydown', ({ key }) => {
     //code
     // console.log(key)
+    if (gameState == "menu") {
+        menuKey(key)
+        return
+    }
     switch (key) {
         case 'Escape':
             if (gameState == "playing") gameState = "paused"
             else if (gameState == "paused") gameState = "playing"
             break //forgot this, pause was making pacman go up
         case 'Enter':
-            if (gameState == "menu") startGame()
-            else if (gameState == "over" || gameState == "win") {
+            if (gameState == "over" || gameState == "win") {
                 gameState = "menu" // back to the menu like the arcade
                 menuTimer = 0
             }
