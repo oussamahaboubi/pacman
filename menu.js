@@ -1,6 +1,10 @@
 // start menu, drawn on the canvas like the arcade
 // (loaded before index.js but only used when the game is running so its fine)
 
+// arcade font (google fonts, loaded in index.html)
+var FONT = "'Press Start 2P', monospace"
+document.fonts.load("12px 'Press Start 2P'") // canvas doesnt load the font by itself
+
 var menuTimer = 0 // counts frames, for blinking stuff
 var menuItems = ["START", "DEBUG LINES", "HOW TO PLAY"]
 var menuSelected = 0
@@ -24,12 +28,12 @@ function drawMenu() {
     }
 
     // title with a blue shadow
-    c.font = "bold 70px monospace"
+    c.font = "56px " + FONT
     c.fillStyle = "#3b4cff"
     c.fillText("PACMAN", cx + 4, 6 * tz + 4)
     c.fillStyle = "yellow"
     c.fillText("PACMAN", cx, 6 * tz)
-    c.font = "bold 20px monospace"
+    c.font = "14px " + FONT
     c.fillStyle = "white"
     c.fillText("A* GHOSTS", cx, 7.5 * tz)
 
@@ -44,7 +48,7 @@ function drawMenu() {
             menuGhosts.push(g)
         }
     }
-    c.font = "bold 16px monospace"
+    c.font = "12px " + FONT
     c.fillStyle = "white"
     c.fillText("CHARACTER  /  TARGET", cx, 10.5 * tz)
     for (let i = 0; i < 4; i++) {
@@ -54,7 +58,7 @@ function drawMenu() {
         g.position = { x: 6, y: row - 4 - 0.3 }
         g.draw()
         c.textAlign = "start"
-        c.font = "bold 18px monospace"
+        c.font = "13px " + FONT
         c.fillStyle = g.color
         c.fillText(g.name.toUpperCase(), 8 * tz, row * tz)
         c.fillStyle = "white"
@@ -82,7 +86,7 @@ function drawMenu() {
     c.restore()
 
     // options
-    c.font = "bold 24px monospace"
+    c.font = "18px " + FONT
     for (let i = 0; i < menuItems.length; i++) {
         let text = menuItems[i]
         if (i == 1) text += keys.p.pressed ? ": ON" : ": OFF"
@@ -103,12 +107,12 @@ function drawMenu() {
 
     // blinking text
     if (Math.floor(menuTimer / 30) % 2 == 0) {
-        c.font = "bold 16px monospace"
+        c.font = "12px " + FONT
         c.fillStyle = "#aaa"
         c.fillText("ARROWS + ENTER", cx, 30 * tz)
     }
 
-    c.font = "12px monospace"
+    c.font = "8px " + FONT
     c.fillStyle = "#888"
     c.fillText("maze generator by shaun lebron", cx, 34 * tz)
     c.textAlign = "start"
@@ -116,7 +120,7 @@ function drawMenu() {
 
 function drawHelp() {
     let cx = 14 * tz
-    c.font = "bold 30px monospace"
+    c.font = "24px " + FONT
     c.fillStyle = "yellow"
     c.fillText("HOW TO PLAY", cx, 6 * tz)
     let lines = [
@@ -129,7 +133,7 @@ function drawHelp() {
         "EAT ALL THE PELLETS",
         "DONT GET CAUGHT",
     ]
-    c.font = "16px monospace"
+    c.font = "12px " + FONT
     c.fillStyle = "white"
     for (let i = 0; i < lines.length; i++) {
         c.fillText(lines[i], cx, 10 * tz + i * 1.5 * tz)

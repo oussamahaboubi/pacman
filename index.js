@@ -712,10 +712,10 @@ function drawMessage(title, sub, color) {
     c.strokeRect(cx - 200, cy - 60, 400, 120)
     c.textAlign = "center"
     c.fillStyle = color
-    c.font = "bold 40px monospace"
+    c.font = "30px " + FONT
     c.fillText(title, cx, cy)
     c.fillStyle = "white"
-    c.font = "16px monospace"
+    c.font = "12px " + FONT
     c.fillText(sub, cx, cy + 35)
     c.textAlign = "start"
 }
