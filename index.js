@@ -17,8 +17,31 @@ function playAudio(fileName) {
     audio.play();
 }
 
+var highScore = Number(localStorage.getItem("pacman_high")) || 0
+
 function updateScore() {
-    document.getElementById('score').innerText = `Score: ${score}`;
+    // document.getElementById('score').innerText = `Score: ${score}`;
+    if (score > highScore) {
+        highScore = score
+        localStorage.setItem("pacman_high", highScore)
+    }
+}
+
+// score at the top like the arcade (rows 0-2 of the map are empty)
+function drawHud() {
+    c.font = "14px " + FONT
+    c.fillStyle = "white"
+    c.textAlign = "start"
+    c.fillText("SCORE", 1 * tz, 1.2 * tz)
+    c.fillText(String(score).padStart(6, "0"), 1 * tz, 2.4 * tz)
+    c.textAlign = "center"
+    c.fillText("HIGH SCORE", 14 * tz, 1.2 * tz)
+    c.fillText(String(highScore).padStart(6, "0"), 14 * tz, 2.4 * tz)
+    // hint at the bottom
+    c.font = "9px " + FONT
+    c.fillStyle = "#888"
+    c.fillText("ESC PAUSE   P DEBUG   G GRID", 14 * tz, 35 * tz)
+    c.textAlign = "start"
 }
 
 function checkWin() {
@@ -751,6 +774,7 @@ function animate() {
         inky.draw()
         clyde.draw()
     }
+    drawHud()
     if (gameState == "paused") drawMessage("PAUSED", "press escape", "white")
     if (gameState == "over") drawMessage("GAME OVER", "score: " + score + " - press enter", "red")
     // (enter goes back to the menu)
