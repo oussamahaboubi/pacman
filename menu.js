@@ -161,6 +161,21 @@ function menuKey(key) {
     if (key == "Enter") menuChoose()
 }
 
+// tapping on phones, x y are in map pixels
+function menuTap(x, y) {
+    if (showHelp) {
+        showHelp = false
+        return
+    }
+    for (let i = 0; i < menuItems.length; i++) {
+        let itemY = 22 * tz + i * 1.8 * tz - 8
+        if (Math.abs(y - itemY) < 0.9 * tz) {
+            menuSelected = i
+            menuChoose()
+        }
+    }
+}
+
 function menuChoose() {
     if (menuSelected == 0) startGame()
     if (menuSelected == 1) keys.p.pressed = !keys.p.pressed

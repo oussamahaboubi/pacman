@@ -790,8 +790,20 @@ window.addEventListener('touchend', function (e) {
     if (touchStart == null) return
     let dx = e.changedTouches[0].clientX - touchStart.x
     let dy = e.changedTouches[0].clientY - touchStart.y
+    let tap = { x: touchStart.x, y: touchStart.y }
     touchStart = null
-    if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return // just a tap
+    if (Math.abs(dx) < 20 && Math.abs(dy) < 20) {
+        // just a tap, used for the menu
+        let dpr = window.devicePixelRatio || 1
+        let mx = (tap.x * dpr - offsetX) / scale
+        let my = (tap.y * dpr - offsetY) / scale
+        if (gameState == "menu") menuTap(mx, my)
+        else if (gameState == "over" || gameState == "win") {
+            gameState = "menu"
+            menuTimer = 0
+        }
+        return
+    }
     if (Math.abs(dx) > Math.abs(dy)) {
         if (dx > 0) laskey = 'd'
         else laskey = 'q'
