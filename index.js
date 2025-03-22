@@ -708,6 +708,11 @@ function draw_map(map, context) {
     map.drawmap(context, w / 2, 0)
     map.draw_pelets(context, w / 2, 0)
     if (show_grid) map.draw_grid(context, w / 2, 0);
+    // pink door of the ghost house
+    if (house != null) {
+        context.fillStyle = "#ffb8ff"
+        context.fillRect(house.doorX * tz, house.doorY * tz + tz * 0.4, 2 * tz, tz * 0.25)
+    }
 }
 // fit the whole map (28x36 tiles) in the window and keep the aspect ratio
 function resize() {
