@@ -259,6 +259,39 @@ class Ghost {
     this.path = [];
     this.currentPathIndex = 0;
     this.dir = {x:0,y:0} // where the ghost is going (for the eyes)
+    this.inHouse = false
+    this.releaseTime = 0 // frames to wait in the house before leaving
+    this.houseTimer = 0
+  }
+  // A* cant be used in the house (its walls in the grid) so just go to the door
+  // x first then straight up, like the arcade
+  leaveHouse() {
+    this.houseTimer++
+    if (this.houseTimer < this.releaseTime) {
+      // wait, bounce up and down a bit
+      this.position.y = house.doorY + 2 - 4 + Math.sin(this.houseTimer * 0.1) * 0.3
+      return
+    }
+    let exitX = house.doorX
+    let exitY = house.doorY - 1 // tile above the door
+    if (Math.abs(this.position.x - exitX) > this.speed) {
+      if (this.position.x < exitX) {
+        this.position.x += this.speed
+        this.dir = {x:1,y:0}
+      }
+      else {
+        this.position.x -= this.speed
+        this.dir = {x:-1,y:0}
+      }
+      return
+    }
+    this.position.x = exitX
+    this.position.y -= this.speed
+    this.dir = {x:0,y:-1}
+    if (this.position.y + 4 <= exitY) {
+      this.position.y = exitY - 4
+      this.inHouse = false // out !
+    }
   }
   draw_rect(x,y,color="blue"){
     // Define the size and position of each square
@@ -575,6 +608,11 @@ class Ghost {
   }
 
   update(map) {
+    if (this.inHouse) {
+      this.leaveHouse()
+      this.draw()
+      return
+    }
     // tunnel (was < 1 and > 27 before, it skipped the edge tiles)
     if (this.position.x < 0) this.position.x = 27;
     else if (this.position.x > 27) this.position.x = 0;
@@ -733,6 +771,12 @@ inky = new Ghost({
 clyde = new Ghost({
     position: {x:hx+2,y:hy-4}, speed: 2, radius: map.tileSize * 0.7, player, name: "clyde", color: "#ffb852"
 })
+// pinky leaves right away, inky after 3s, clyde after 6s
+pinky.inHouse = true
+inky.inHouse = true
+inky.releaseTime = 3 * fps
+clyde.inHouse = true
+clyde.releaseTime = 6 * fps
 // let pinkyStart = closestFloorTile(map.routes, {x:26, y:4}) // top right
 // let inkyStart = closestFloorTile(map.routes, {x:26, y:32}) // bottom right
 // let clydeStart = closestFloorTile(map.routes, {x:1, y:32}) // bottom left
