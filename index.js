@@ -694,6 +694,17 @@ var tz = tileSize
 var player, blinky, pinky, inky, clyde
 var gameState = "menu" // menu, playing, paused, over, win
 
+// the ghost house door is the "-" tiles, returns the left door tile
+var house = null
+function findHouse(map) {
+    for (let y = 0; y < map.numRows; y++) {
+        for (let x = 0; x < map.numCols; x++) {
+            if (map.getTile(x, y) == '-') return { doorX: x, doorY: y }
+        }
+    }
+    return null
+}
+
 // makes a new maze and puts everyone back (also used to restart)
 function newGame() {
 map = init_map();
@@ -706,21 +717,25 @@ var coords = { x: 13, y: 22 } //init positon 11 , 22
 player = new Player({
     position: coords, speed: 3, radius: map.tileSize * 0.7
 })
+house = findHouse(map)
+let hx = house.doorX
+let hy = house.doorY + 2 // middle row inside the house
+// blinky starts just outside the door, the others inside (y-4 because of the offset)
 blinky = new Ghost({
-    position: {x:1,y:0}, speed: 2, radius: map.tileSize * 0.7, player, name: "blinky", color: "red"
+    position: {x:hx,y:house.doorY-1-4}, speed: 2, radius: map.tileSize * 0.7, player, name: "blinky", color: "red"
 })
-let pinkyStart = closestFloorTile(map.routes, {x:26, y:4}) // top right
 pinky = new Ghost({
-    position: {x:pinkyStart.x,y:pinkyStart.y-4}, speed: 2, radius: map.tileSize * 0.7, player, name: "pinky", color: "#ffb8ff"
+    position: {x:hx,y:hy-4}, speed: 2, radius: map.tileSize * 0.7, player, name: "pinky", color: "#ffb8ff"
 })
-let inkyStart = closestFloorTile(map.routes, {x:26, y:32}) // bottom right
 inky = new Ghost({
-    position: {x:inkyStart.x,y:inkyStart.y-4}, speed: 2, radius: map.tileSize * 0.7, player, name: "inky", color: "#00ffff"
+    position: {x:hx-2,y:hy-4}, speed: 2, radius: map.tileSize * 0.7, player, name: "inky", color: "#00ffff"
 })
-let clydeStart = closestFloorTile(map.routes, {x:1, y:32}) // bottom left
 clyde = new Ghost({
-    position: {x:clydeStart.x,y:clydeStart.y-4}, speed: 2, radius: map.tileSize * 0.7, player, name: "clyde", color: "#ffb852"
+    position: {x:hx+2,y:hy-4}, speed: 2, radius: map.tileSize * 0.7, player, name: "clyde", color: "#ffb852"
 })
+// let pinkyStart = closestFloorTile(map.routes, {x:26, y:4}) // top right
+// let inkyStart = closestFloorTile(map.routes, {x:26, y:32}) // bottom right
+// let clydeStart = closestFloorTile(map.routes, {x:1, y:32}) // bottom left
 }
 newGame()
 
