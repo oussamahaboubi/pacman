@@ -158,6 +158,47 @@ test("map fits in the screen and is centered", function () {
     assert(Math.abs(offsetY - (canvas.height - mapH - offsetY)) < 1, "not centered y")
 })
 
+test("ghosts start in the house (except blinky)", function () {
+    newGame()
+    gameState = "paused" // newGame doesnt start the loop but just in case
+    assert(house != null, "no house found")
+    assert(!blinky.inHouse, "blinky should be outside")
+    let gs = [pinky, inky, clyde]
+    for (let i = 0; i < gs.length; i++) {
+        let t = tileOf(gs[i])
+        assert(gs[i].inHouse, gs[i].name + " not in house")
+        assert(map.getTile(t.x, t.y) == '_', gs[i].name + " is not on a house tile: " + t.x + "," + t.y)
+    }
+})
+
+test("pacman cant go in the house (door is a wall)", function () {
+    assert(map.routes[house.doorY][house.doorX] == -1)
+    assert(map.routes[house.doorY][house.doorX + 1] == -1)
+})
+
+test("all ghosts get out of the house in time", function () {
+    newGame()
+    let gs = [pinky, inky, clyde]
+    let outAt = [-1, -1, -1]
+    for (let f = 0; f < 10 * fps; f++) {
+        for (let i = 0; i < gs.length; i++) {
+            gs[i].update(map)
+            if (!gs[i].inHouse && outAt[i] == -1) outAt[i] = f
+        }
+    }
+    gameover = false
+    for (let i = 0; i < gs.length; i++) {
+        assert(outAt[i] != -1, gs[i].name + " never got out")
+    }
+    // and in the right order
+    assert(outAt[0] < outAt[1] && outAt[1] < outAt[2], "wrong order " + outAt.join(","))
+    // and they are on a floor tile after
+    for (let i = 0; i < gs.length; i++) {
+        let t = tileOf(gs[i])
+        assert(map.routes[t.y][t.x] != -1, gs[i].name + " is in a wall at " + t.x + "," + t.y)
+    }
+})
+
 // ---------- show results ----------
 let html = ""
 let passed = 0
