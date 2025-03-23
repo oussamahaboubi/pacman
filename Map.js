@@ -1,4 +1,6 @@
-// wall drawing code taken from shaun lebron's pacman remake (https://github.com/shaunlebron/pacman)
+// taken from shaun lebron's maze generator (tetris folder):
+// https://github.com/shaunlebron/pacman-mazegen/tree/master/tetris
+// the wall drawing (parseWalls / drawmap) is his, it comes from his pacman.js remake
 // i only added the routes grid + pelets/grid drawing
 
 // direction enums (in clockwise order)
