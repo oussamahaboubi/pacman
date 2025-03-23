@@ -8,6 +8,10 @@ This project is a Pac-Man game implemented in JavaScript. It features a playable
 - 4 ghosts with A* pathfinding, each one goes for a different target tile
 - Procedurally generated maze
 - Adjustable game settings (e.g., grid visibility, wall colors)
+- Arcade style start menu (start, debug lines on/off, how to play)
+- Fits any screen size (keeps the aspect ratio), swipe to move on phones
+- Ghosts start in the ghost house and come out one by one
+- Score + high score (saved in the browser)
 
 ## Getting Started
 
@@ -25,6 +29,11 @@ You can Try it out here: https://da-hater.github.io/pacman/
     ```
 2. Open the `index.html` file in your web browser.
 
+### Tests
+
+Open `tests.html` in the browser, it runs some simple tests (A*, ghost targets, the tunnel, the ghost house, resizing...)
+and shows PASS / FAIL. The maze is random so reload it a few times.
+
 ### Controls
 
 - `z`: Move up
@@ -36,6 +45,7 @@ You can Try it out here: https://da-hater.github.io/pacman/
 - arrow keys work too
 - `p`: Show the ghost paths and targets
 - `Escape`: Pause/Resume the game
+- `Enter`: menu / restart
 
 ## References
 

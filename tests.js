@@ -199,6 +199,21 @@ test("all ghosts get out of the house in time", function () {
     }
 })
 
+test("menu selection wraps around", function () {
+    menuSelected = 0
+    menuKey("ArrowUp")
+    assert(menuSelected == menuItems.length - 1, "up from the first should go to the last")
+    menuKey("ArrowDown")
+    assert(menuSelected == 0, "down from the last should go to the first")
+    // debug lines option toggles p
+    let before = keys.p.pressed
+    menuSelected = 1
+    menuKey("Enter")
+    assert(keys.p.pressed != before, "debug didnt toggle")
+    keys.p.pressed = before
+    menuSelected = 0
+})
+
 // ---------- show results ----------
 let html = ""
 let passed = 0
