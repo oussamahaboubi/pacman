@@ -1,13 +1,21 @@
 # Pac-Man Game
 
-This project is a Pac-Man game implemented in JavaScript. It features a playable Pac-Man character, ghosts with A* pathfinding, and a procedurally generated maze.
+A Pac-Man game in plain JavaScript (canvas, no libraries). The maze is randomly generated every game
+and the 4 ghosts use A* pathfinding to chase you, each one with its own target tile.
+Press `p` in game to see what every ghost is doing.
+
+Play it here: https://oussamahaboubi.github.io/pacman/
+
+| Menu | Debug view (`p`) |
+|---|---|
+| ![menu](img/menu.jpg) | ![debug view](img/debug.jpg) |
 
 ## Features
 
 - Playable Pac-Man character
 - 4 ghosts with A* pathfinding, each one goes for a different target tile
-- Procedurally generated maze
-- Adjustable game settings (e.g., grid visibility, wall colors)
+- Procedurally generated maze (new one every game)
+- Debug view: ghost paths, targets and the lines used to compute them
 - Arcade style start menu (start, debug lines on/off, how to play)
 - Fits any screen size (keeps the aspect ratio), swipe to move on phones
 - Ghosts start in the ghost house and come out one by one
@@ -15,47 +23,31 @@ This project is a Pac-Man game implemented in JavaScript. It features a playable
 
 ## Getting Started
 
-### Prerequisites
-
-- A modern web browser
-
-### Installation
-
-You can Try it out here: https://da-hater.github.io/pacman/
+You just need a browser.
 
 1. Clone the repository:
     ```sh
-    git clone https://github.com/your-username/pacman-game.git
+    git clone https://github.com/oussamahaboubi/pacman.git
     ```
 2. Open the `index.html` file in your web browser.
+
+### Controls
+
+- `z` `q` `s` `d` or the arrow keys: move (swipe on phone)
+- `p`: show the ghost paths and targets
+- `g`: toggle grid
+- `x`: random wall colors
+- `Escape`: pause / resume
+- `Enter`: menu / restart
 
 ### Tests
 
 Open `tests.html` in the browser, it runs some simple tests (A*, ghost targets, the tunnel, the ghost house, resizing...)
 and shows PASS / FAIL. The maze is random so reload it a few times.
 
-### Controls
+## How the ghosts work
 
-- `z`: Move up
-- `q`: Move left
-- `s`: Move down
-- `d`: Move right
-- `x`: Change wall colors
-- `g`: Toggle grid visibility
-- arrow keys work too
-- `p`: Show the ghost paths and targets
-- `Escape`: Pause/Resume the game
-- `Enter`: menu / restart
-
-## References
-
-This project uses the [Pac-Man Maze Generation](https://shaunlebron.github.io/pacman-mazegen/) by Shaun Lebron for maze generation.
-The wall drawing in `Map.js` also comes from his [pacman](https://github.com/shaunlebron/pacman) remake.
-`colors.js` is from [mjijackson](http://mjijackson.com/2008/02/rgb-to-hsl-and-rgb-to-hsv-color-model-conversion-algorithms-in-javascript).
-
-## Algorithms
-
-The ghosts in this game use the A* pathfinding algorithm to navigate the maze and chase the player.
+The ghosts use the A* pathfinding algorithm (Manhattan distance, the tunnel is taken into account) to navigate the maze.
 A* always does the same thing, the only difference between the ghosts is the target tile they give it:
 
 - **Blinky** (red): pacman's tile
@@ -64,8 +56,27 @@ A* always does the same thing, the only difference between the ghosts is the tar
 - **Clyde** (orange): chases pacman when he's more than 8 tiles away, otherwise goes back to his corner
 
 If a target falls inside a wall it takes the closest floor tile.
-Press `p` to see each ghost's path, its target and the lines used to compute it.
+The house is a wall for A*, so the ghosts leave it by just going to the door and straight up.
+
+## Files
+
+- `index.js`: game loop, player, ghosts, A*
+- `menu.js`: start menu
+- `Map.js`, `mapgen.js`, `colors.js`: maze generation and drawing (see credits)
+- `tests.html` / `tests.js`: the tests
+
+## Credits
+
+- The maze generator and the maze drawing are **not my code**: `mapgen.js`, `Map.js` and `colors.js` come from
+  the [tetris folder](https://github.com/shaunlebron/pacman-mazegen/tree/master/tetris) of Shaun Lebron's
+  [Pac-Man Maze Generation](https://shaunlebron.github.io/pacman-mazegen/) research.
+  The wall drawing in `Map.js` comes from his pacman.js remake. I only changed the wall colors and added the
+  routes grid / pellets in `Map.js`.
+- `colors.js` itself is based on [mjijackson's color conversion code](http://mjijackson.com/2008/02/rgb-to-hsl-and-rgb-to-hsv-color-model-conversion-algorithms-in-javascript).
+- Font: [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) from Google Fonts.
+- Pac-Man and the ghost names belong to Bandai Namco, this is just a student project.
 
 ## License
 
-This project is licensed under the MIT License.
+My own code (game, ghosts, A*, menu, tests) is under the MIT License.
+The files from pacman-mazegen belong to Shaun Lebron, check his repo for those.
