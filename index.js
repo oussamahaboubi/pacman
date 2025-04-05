@@ -10,6 +10,7 @@ const fps = 60
 var gameover=false
 var score = 0;
 var totalPellets = 0;
+var pelletsEaten = 0; // score isnt the same anymore (ghosts give points) so count them
 
 function playAudio(fileName) {
     var audio = new Audio(fileName);
@@ -45,7 +46,7 @@ function drawHud() {
 }
 
 function checkWin() {
-    if (score === totalPellets) {
+    if (pelletsEaten === totalPellets) {
         gameState = "win"
     }
 }
@@ -141,8 +142,17 @@ class Player {
         if (grid[yc][xc] == 1) {
             grid[yc][xc] = 0
             score++;
+            pelletsEaten++
             updateScore();
             checkWin();
+        }
+        // power pellet
+        else if (grid[yc][xc] == 2) {
+            grid[yc][xc] = 0
+            score += 5
+            pelletsEaten++
+            updateScore()
+            checkWin()
         }
         //movement
         if (this.vertical) {
@@ -695,7 +705,7 @@ function init_map() {
     totalPellets = 0;
     for (let row of map.routes) {
         for (let cell of row) {
-            if (cell === 1) {
+            if (cell === 1 || cell === 2) {
                 totalPellets++;
             }
         }
@@ -752,6 +762,7 @@ function findHouse(map) {
 function newGame() {
 map = init_map();
 score = 0
+pelletsEaten = 0
 gameover = false
 laskey = ''
 updateScore()
