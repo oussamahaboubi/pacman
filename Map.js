@@ -52,6 +52,8 @@ Map.prototype.init_tiles= function(){
         for (let y=0; y<this.numCols; y++) {
             if (this.isFloorTile(y,x)){
                 this.routes[x][y]=1
+                // the o tiles are the power pellets
+                if (this.getTile(y,x)=='o') this.routes[x][y]=2
             }
         }
     }
@@ -329,6 +331,15 @@ Map.prototype.draw_pelets=function(ctx,left,top,print){
     var energizerSize = tileSize/10;
     for (let x=0;x<this.numCols;x++){
         for(let y=0;y<this.numRows;y++){
+            if (this.routes[y][x]==2){
+                // power pellet: big and blinking
+                if (Math.floor(Date.now()/250)%2==0){
+                    ctx.fillStyle=this.pelletColor;
+                    ctx.beginPath();
+                    ctx.arc(x*tileSize+tileSize/2,y*tileSize+tileSize/2,tileSize*0.32,0,Math.PI*2);
+                    ctx.fill();
+                }
+            }
             if (this.routes[y][x]==1){
                 ctx.fillStyle=print?"#bbb":this.pelletColor;
                     ctx.fillRect(
