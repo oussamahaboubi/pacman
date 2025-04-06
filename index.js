@@ -60,6 +60,33 @@ const keys = {
     esc: { pressed: false }
 }
 let laskey = ''
+
+// frightened mode (after a power pellet)
+var frightTime = 0 // frames left
+var frightFrames = 6 * fps
+var ghostCombo = 0 // ghosts eaten with this pellet, 200 400 800 1600
+
+function allGhosts() {
+    return [blinky, pinky, inky, clyde]
+}
+
+function startFrightened() {
+    frightTime = frightFrames
+    ghostCombo = 0
+    let gs = allGhosts()
+    for (let i = 0; i < gs.length; i++) {
+        if (!gs[i].eaten) gs[i].frightened = true
+    }
+}
+
+function updateFrightened() {
+    if (frightTime <= 0) return
+    frightTime--
+    if (frightTime == 0) {
+        let gs = allGhosts()
+        for (let i = 0; i < gs.length; i++) gs[i].frightened = false
+    }
+}
 //ghost house coordinates: x: 11 - 16 y: 14 - 16
 
 
@@ -153,6 +180,7 @@ class Player {
             pelletsEaten++
             updateScore()
             checkWin()
+            startFrightened()
         }
         //movement
         if (this.vertical) {
@@ -269,6 +297,8 @@ class Ghost {
     this.path = [];
     this.currentPathIndex = 0;
     this.dir = {x:0,y:0} // where the ghost is going (for the eyes)
+    this.frightened = false // blue, after a power pellet
+    this.eaten = false // just the eyes going back home
     this.inHouse = false
     this.releaseTime = 0 // frames to wait in the house before leaving
     this.houseTimer = 0
@@ -485,6 +515,11 @@ class Ghost {
     }
     c.closePath();
     c.fillStyle = this.color;
+    if (this.frightened) {
+      // blue, flashes white for the last 2 seconds
+      c.fillStyle = "#2121de"
+      if (frightTime < 2 * fps && Math.floor(frightTime / 10) % 2 == 0) c.fillStyle = "white"
+    }
     c.fill();
     // eyes
     c.fillStyle = "white"
@@ -763,6 +798,7 @@ function newGame() {
 map = init_map();
 score = 0
 pelletsEaten = 0
+frightTime = 0
 gameover = false
 laskey = ''
 updateScore()
@@ -834,6 +870,7 @@ function animate() {
     // draw the map and update the player
     draw_map(map, c)
     if (gameState == "playing") {
+        updateFrightened()
         player.update(map)
         blinky.update(map)
         pinky.update(map)
