@@ -75,7 +75,10 @@ function startFrightened() {
     ghostCombo = 0
     let gs = allGhosts()
     for (let i = 0; i < gs.length; i++) {
-        if (!gs[i].eaten) gs[i].frightened = true
+        if (!gs[i].eaten) {
+            gs[i].frightened = true
+            gs[i].wanderTile = null
+        }
     }
 }
 
@@ -289,6 +292,7 @@ class Ghost {
   constructor({ position, speed ,radius,player,name="blinky",color="red"}) {
     this.position = position;
     this.speed = speed * tz / (10 * fps);
+    this.normalSpeed = this.speed // speed changes when frightened
     this.velocity={x:0,y:0}
     this.target=player
     this.radius=radius
@@ -347,6 +351,18 @@ class Ghost {
   }
   // each ghost picks a different tile to go to, A* does the rest
   getTarget() {
+    if (this.frightened) {
+      // scared: wander to a random tile, pick a new one when we get there
+      let here = {x:~~(this.position.x),y:~~(this.position.y+4)}
+      let t = this.wanderTile
+      // (the random tile can be a wall so compare with the floor tile A* really goes to)
+      let tt = this.targetTile
+      if (t == null || (tt && here.x == tt.x && here.y == tt.y)) {
+        t = {x: 1 + ~~(Math.random() * 26), y: 4 + ~~(Math.random() * 28)}
+        this.wanderTile = t
+      }
+      return t
+    }
     let pacman = {x:~~(this.target.position.x),y:~~(this.target.position.y+4)}
     if (this.name == "blinky") {
       // blinky just goes for pacman
@@ -653,6 +669,9 @@ class Ghost {
   }
 
   update(map) {
+    // slower when frightened
+    if (this.frightened) this.speed = this.normalSpeed * 0.6
+    else this.speed = this.normalSpeed
     if (this.inHouse) {
       this.leaveHouse()
       this.draw()
