@@ -82,6 +82,33 @@ function startFrightened() {
     }
 }
 
+// eating a ghost: 200, then 400, 800, 1600 with the same pellet
+var popup = null // the points shown where the ghost was eaten
+function eatGhost(g) {
+    ghostCombo++
+    let points = 200
+    for (let i = 1; i < ghostCombo; i++) points = points * 2
+    score += points
+    updateScore()
+    g.frightened = false
+    g.eaten = true
+    popup = { x: g.position.x, y: g.position.y, text: String(points), timer: fps }
+}
+
+function drawPopup() {
+    if (popup == null) return
+    popup.timer--
+    if (popup.timer <= 0) {
+        popup = null
+        return
+    }
+    c.font = "10px " + FONT
+    c.fillStyle = "#00ffff"
+    c.textAlign = "center"
+    c.fillText(popup.text, w / 2 + tz * popup.x + tz / 2, tz * popup.y + tz * 4 + tz / 2)
+    c.textAlign = "start"
+}
+
 function updateFrightened() {
     if (frightTime <= 0) return
     frightTime--
@@ -521,22 +548,25 @@ class Ghost {
     let gx = ghostPos.x
     let gy = ghostPos.y
     // body: half circle on top + zigzag at the bottom
-    c.beginPath();
-    c.arc(gx, gy - r * 0.2, r, Math.PI, 0);
-    c.lineTo(gx + r, gy + r);
-    let step = (2 * r) / 6
-    for (let i = 1; i <= 6; i++) {
-      if (i % 2 == 1) c.lineTo(gx + r - step * i, gy + r * 0.6)
-      else c.lineTo(gx + r - step * i, gy + r)
+    // (an eaten ghost is just the eyes)
+    if (!this.eaten) {
+      c.beginPath();
+      c.arc(gx, gy - r * 0.2, r, Math.PI, 0);
+      c.lineTo(gx + r, gy + r);
+      let step = (2 * r) / 6
+      for (let i = 1; i <= 6; i++) {
+        if (i % 2 == 1) c.lineTo(gx + r - step * i, gy + r * 0.6)
+        else c.lineTo(gx + r - step * i, gy + r)
+      }
+      c.closePath();
+      c.fillStyle = this.color;
+      if (this.frightened) {
+        // blue, flashes white for the last 2 seconds
+        c.fillStyle = "#2121de"
+        if (frightTime < 2 * fps && Math.floor(frightTime / 10) % 2 == 0) c.fillStyle = "white"
+      }
+      c.fill();
     }
-    c.closePath();
-    c.fillStyle = this.color;
-    if (this.frightened) {
-      // blue, flashes white for the last 2 seconds
-      c.fillStyle = "#2121de"
-      if (frightTime < 2 * fps && Math.floor(frightTime / 10) % 2 == 0) c.fillStyle = "white"
-    }
-    c.fill();
     // eyes
     c.fillStyle = "white"
     c.beginPath()
@@ -699,10 +729,16 @@ class Ghost {
     // caught pacman ? (before it was "no path = caught" but that breaks if the target isnt pacman)
     let dx = this.position.x - this.target.position.x
     let dy = this.position.y - this.target.position.y
-    if (Math.sqrt(dx*dx + dy*dy) < 0.8) {
-      gameover=true
-      this.draw()
-      return gameover
+    if (!this.eaten && Math.sqrt(dx*dx + dy*dy) < 0.8) {
+      if (this.frightened) {
+        // pacman eats the ghost instead
+        eatGhost(this)
+      }
+      else {
+        gameover=true
+        this.draw()
+        return gameover
+      }
     }
 
     let next=path[0]
@@ -905,6 +941,7 @@ function animate() {
         inky.draw()
         clyde.draw()
     }
+    drawPopup()
     drawHud()
     if (gameState == "paused") drawMessage("PAUSED", "press escape", "white")
     if (gameState == "over") drawMessage("GAME OVER", "score: " + score + " - press enter", "red")
