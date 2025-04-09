@@ -364,6 +364,15 @@ class Ghost {
       this.inHouse = false // out !
     }
   }
+  // back in the house after being eaten, then it leaves again with leaveHouse
+  respawn() {
+    this.eaten = false
+    this.frightened = false
+    this.inHouse = true
+    this.houseTimer = 0
+    this.releaseTime = 2 * fps
+    this.position = {x: house.doorX, y: house.doorY + 2 - 4}
+  }
   draw_rect(x,y,color="blue"){
     // Define the size and position of each square
     const squareSize = tz; // Assuming tz is the size of each square
@@ -378,6 +387,10 @@ class Ghost {
   }
   // each ghost picks a different tile to go to, A* does the rest
   getTarget() {
+    if (this.eaten) {
+      // eyes go back to the tile above the door
+      return {x: house.doorX, y: house.doorY - 1}
+    }
     if (this.frightened) {
       // scared: wander to a random tile, pick a new one when we get there
       let here = {x:~~(this.position.x),y:~~(this.position.y+4)}
@@ -701,6 +714,7 @@ class Ghost {
   update(map) {
     // slower when frightened
     if (this.frightened) this.speed = this.normalSpeed * 0.6
+    else if (this.eaten) this.speed = this.normalSpeed * 2 // eyes are fast
     else this.speed = this.normalSpeed
     if (this.inHouse) {
       this.leaveHouse()
@@ -717,6 +731,12 @@ class Ghost {
     let xc= ~~x
     let yc= ~~y
     this.targetTile = closestFloorTile(grid, this.getTarget())
+    // eyes made it home
+    if (this.eaten && xc == this.targetTile.x && yc == this.targetTile.y) {
+      this.respawn()
+      this.draw()
+      return
+    }
     
     let path = this.findPath(grid, {x:xc,y:yc}, this.targetTile);
     this.path = path
