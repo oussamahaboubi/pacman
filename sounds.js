@@ -38,3 +38,15 @@ function soundWaka() {
     if (wakaFlip) beep(260, 420, 0.07)
     else beep(420, 260, 0.07)
 }
+
+// power pellet: goes up
+function soundPower() {
+    beep(150, 700, 0.25, "sawtooth")
+    beep(300, 900, 0.25, "sawtooth", 0.25)
+}
+
+// eating a ghost: quick high sweep
+function soundEatGhost() {
+    beep(200, 1200, 0.2, "square")
+    beep(1200, 400, 0.1, "square", 0.2)
+}

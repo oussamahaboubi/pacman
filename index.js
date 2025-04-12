@@ -90,6 +90,7 @@ function eatGhost(g) {
     for (let i = 1; i < ghostCombo; i++) points = points * 2
     score += points
     updateScore()
+    soundEatGhost()
     g.frightened = false
     g.eaten = true
     popup = { x: g.position.x, y: g.position.y, text: String(points), timer: fps }
@@ -209,6 +210,7 @@ class Player {
             grid[yc][xc] = 0
             score += 5
             pelletsEaten++
+            soundPower()
             updateScore()
             checkWin()
             startFrightened()
