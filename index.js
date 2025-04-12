@@ -972,6 +972,7 @@ function animate() {
 // swipe on phones
 var touchStart = null
 window.addEventListener('touchstart', function (e) {
+    startAudio()
     touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY }
 })
 window.addEventListener('touchend', function (e) {
@@ -1009,6 +1010,7 @@ animate()
 
 
 window.addEventListener('keydown', ({ key }) => {
+    startAudio() // sound needs a key press first
     //code
     // console.log(key)
     if (gameState == "menu") {
