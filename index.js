@@ -200,6 +200,7 @@ class Player {
             grid[yc][xc] = 0
             score++;
             pelletsEaten++
+            soundWaka()
             updateScore();
             checkWin();
         }

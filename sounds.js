@@ -30,3 +30,11 @@ function beep(freq, endFreq, length, type, delay) {
     osc.start(start)
     osc.stop(start + length)
 }
+
+// waka: two tones that alternate every pellet
+var wakaFlip = false
+function soundWaka() {
+    wakaFlip = !wakaFlip
+    if (wakaFlip) beep(260, 420, 0.07)
+    else beep(420, 260, 0.07)
+}
