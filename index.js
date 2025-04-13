@@ -954,7 +954,10 @@ function animate() {
         pinky.update(map)
         inky.update(map)
         clyde.update(map)
-        if (gameover && gameState == "playing") gameState = "over"
+        if (gameover && gameState == "playing") {
+            gameState = "over"
+            soundDeath()
+        }
     }
     else {
         // not moving, just draw them
@@ -979,6 +982,7 @@ window.addEventListener('touchstart', function (e) {
     touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY }
 })
 window.addEventListener('touchend', function (e) {
+    startAudio()
     if (touchStart == null) return
     let dx = e.changedTouches[0].clientX - touchStart.x
     let dy = e.changedTouches[0].clientY - touchStart.y

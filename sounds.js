@@ -50,3 +50,10 @@ function soundEatGhost() {
     beep(200, 1200, 0.2, "square")
     beep(1200, 400, 0.1, "square", 0.2)
 }
+
+// death: goes down a few times
+function soundDeath() {
+    for (let i = 0; i < 5; i++) {
+        beep(700 - i * 100, 500 - i * 100, 0.15, "triangle", i * 0.16)
+    }
+}
