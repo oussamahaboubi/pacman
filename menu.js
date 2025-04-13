@@ -6,7 +6,7 @@ var FONT = "'Press Start 2P', monospace"
 document.fonts.load("12px 'Press Start 2P'") // canvas doesnt load the font by itself
 
 var menuTimer = 0 // counts frames, for blinking stuff
-var menuItems = ["START", "DEBUG LINES", "HOW TO PLAY"]
+var menuItems = ["START", "DEBUG LINES", "SOUND", "HOW TO PLAY"]
 var menuSelected = 0
 var showHelp = false
 var menuGhosts = null // made the first time the menu is drawn (Ghost class is in index.js)
@@ -90,6 +90,7 @@ function drawMenu() {
     for (let i = 0; i < menuItems.length; i++) {
         let text = menuItems[i]
         if (i == 1) text += keys.p.pressed ? ": ON" : ": OFF"
+        if (i == 2) text += soundOn ? ": ON" : ": OFF"
         let y = 22 * tz + i * 1.8 * tz
         if (i == menuSelected) {
             c.fillStyle = "yellow"
@@ -131,6 +132,7 @@ function drawHelp() {
         "X : RANDOM WALL COLORS",
         "",
         "EAT ALL THE PELLETS",
+        "BIG PELLET: EAT THE GHOSTS",
         "DONT GET CAUGHT",
     ]
     c.font = "12px " + FONT
@@ -179,7 +181,11 @@ function menuTap(x, y) {
 function menuChoose() {
     if (menuSelected == 0) startGame()
     if (menuSelected == 1) keys.p.pressed = !keys.p.pressed
-    if (menuSelected == 2) showHelp = true
+    if (menuSelected == 2) {
+        soundOn = !soundOn
+        localStorage.setItem("pacman_sound", soundOn ? "on" : "off")
+    }
+    if (menuSelected == 3) showHelp = true
 }
 
 function startGame() {

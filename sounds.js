@@ -3,7 +3,7 @@
 // audio context is made on the first key / tap (see startAudio)
 
 var audioCtx = null
-var soundOn = true
+var soundOn = localStorage.getItem("pacman_sound") != "off" // saved in the menu
 
 function startAudio() {
     if (audioCtx == null) {
