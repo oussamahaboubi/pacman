@@ -199,6 +199,159 @@ test("all ghosts get out of the house in time", function () {
     }
 })
 
+// finds the first power pellet in the maze
+function findPowerPellet() {
+    for (let y = 0; y < map.routes.length; y++) {
+        for (let x = 0; x < map.routes[y].length; x++) {
+            if (map.routes[y][x] == 2) return { x: x, y: y }
+        }
+    }
+    return null
+}
+
+// puts a ghost on pacmans tile
+function ghostOnPacman(g, tile) {
+    g.target = fakePacman(tile.x, tile.y)
+    g.position = { x: tile.x, y: tile.y - 4 }
+    g.inHouse = false
+}
+
+test("the maze has power pellets", function () {
+    newGame()
+    gameState = "paused"
+    assert(findPowerPellet() != null, "no power pellet")
+})
+
+test("eating a power pellet makes the ghosts frightened", function () {
+    newGame()
+    gameState = "paused"
+    let p = findPowerPellet()
+    player.position = { x: p.x, y: p.y - 4 }
+    let before = pelletsEaten
+    player.update(map)
+    assert(map.routes[p.y][p.x] == 0, "pellet is still there")
+    assert(pelletsEaten == before + 1, "pellet not counted")
+    assert(frightTime > 0, "no frightened timer")
+    let gs = allGhosts()
+    for (let i = 0; i < gs.length; i++) assert(gs[i].frightened, gs[i].name + " is not frightened")
+})
+
+test("frightened mode ends after 6 seconds", function () {
+    newGame()
+    gameState = "paused"
+    startFrightened()
+    for (let f = 0; f < 6 * fps; f++) updateFrightened()
+    assert(frightTime == 0, "timer still running")
+    assert(!blinky.frightened && !clyde.frightened, "still frightened")
+})
+
+test("eating a frightened ghost doesnt end the game", function () {
+    newGame()
+    gameState = "paused"
+    let tile = closestFloorTile(map.routes, { x: 1, y: 4 })
+    startFrightened()
+    ghostOnPacman(blinky, tile)
+    let before = score
+    blinky.update(map)
+    assert(!gameover, "game over")
+    assert(blinky.eaten, "ghost is not eaten")
+    assert(!blinky.frightened, "eaten ghost is still blue")
+    assert(score == before + 200, "score should be +200, was +" + (score - before))
+})
+
+test("ghost points double (200 400 800 1600)", function () {
+    newGame()
+    gameState = "paused"
+    let tile = closestFloorTile(map.routes, { x: 1, y: 4 })
+    startFrightened()
+    let gs = allGhosts()
+    let expected = [200, 400, 800, 1600]
+    for (let i = 0; i < gs.length; i++) {
+        ghostOnPacman(gs[i], tile)
+        let before = score
+        gs[i].update(map)
+        assert(score - before == expected[i], gs[i].name + " gave " + (score - before) + " not " + expected[i])
+    }
+})
+
+test("an eaten ghost doesnt kill pacman", function () {
+    newGame()
+    gameState = "paused"
+    let tile = closestFloorTile(map.routes, { x: 1, y: 4 })
+    blinky.eaten = true
+    ghostOnPacman(blinky, tile)
+    blinky.update(map)
+    assert(!gameover, "eyes caught pacman")
+})
+
+test("a normal ghost still catches pacman", function () {
+    newGame()
+    gameState = "paused"
+    let tile = closestFloorTile(map.routes, { x: 1, y: 4 })
+    ghostOnPacman(blinky, tile)
+    blinky.update(map)
+    assert(gameover, "not caught")
+})
+
+test("eaten ghost goes home and comes back out of the house", function () {
+    newGame()
+    gameState = "paused"
+    // pacman far away from the ghost
+    let tile = closestFloorTile(map.routes, { x: 1, y: 4 })
+    startFrightened()
+    ghostOnPacman(blinky, tile)
+    blinky.update(map)
+    assert(blinky.eaten, "not eaten")
+    blinky.target = fakePacman(26, 32) // pacman moved away
+    let backAt = -1
+    let outAt = -1
+    for (let f = 0; f < 30 * fps; f++) {
+        blinky.update(map)
+        if (backAt == -1 && blinky.inHouse) backAt = f
+        if (backAt != -1 && outAt == -1 && !blinky.inHouse) outAt = f
+    }
+    gameover = false
+    assert(backAt != -1, "never got back to the house")
+    assert(!blinky.eaten, "still eyes")
+    assert(outAt != -1, "never came out again")
+    assert(outAt > backAt, "wrong order")
+    let t = tileOf(blinky)
+    assert(map.routes[t.y][t.x] != -1, "ghost is in a wall at " + t.x + "," + t.y)
+})
+
+test("frightened ghosts are slower", function () {
+    newGame()
+    gameState = "paused"
+    let g = blinky
+    g.target = fakePacman(26, 32)
+    g.update(map)
+    let normal = g.speed
+    g.frightened = true
+    g.update(map)
+    assert(g.speed < normal, "not slower " + g.speed + " vs " + normal)
+})
+
+test("win needs all the pellets and the power pellets", function () {
+    newGame()
+    gameState = "playing"
+    pelletsEaten = totalPellets - 1
+    let p = findPowerPellet()
+    player.position = { x: p.x, y: p.y - 4 }
+    player.update(map)
+    assert(gameState == "win", "should be a win")
+    gameState = "paused"
+})
+
+test("sound option in the menu", function () {
+    let before = soundOn
+    menuSelected = 2
+    menuKey("Enter")
+    assert(soundOn != before, "sound didnt toggle")
+    soundOn = before
+    localStorage.setItem("pacman_sound", before ? "on" : "off")
+    menuSelected = 0
+})
+
 test("menu selection wraps around", function () {
     menuSelected = 0
     menuKey("ArrowUp")
