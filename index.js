@@ -777,11 +777,14 @@ class Ghost {
       }
     }
     
+    // the eyes are fast, a step bigger than 0.1 would make them shake and get stuck
+    let tol = Math.max(0.1, this.speed)
+
     if (next.y>y && ~~next.y!=~~y) {
       this.position.y+=this.speed
       this.dir = {x:0,y:1}
     }
-    if (next.y<y && Math.abs(next.y - y)>0.1 ) {
+    if (next.y<y && Math.abs(next.y - y)>tol ) {
       this.position.y-=this.speed
       this.dir = {x:0,y:-1}
     }
@@ -795,7 +798,7 @@ class Ghost {
       this.position.x+=this.speed
       this.dir = {x:1,y:0}
     }
-    if (nx<x && Math.abs(nx - x)>0.1) {
+    if (nx<x && Math.abs(nx - x)>tol) {
       this.position.x-=this.speed
       this.dir = {x:-1,y:0}
     }
