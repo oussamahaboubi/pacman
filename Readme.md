@@ -16,9 +16,12 @@ Play it here: https://oussamahaboubi.github.io/pacman/
 - 4 ghosts with A* pathfinding, each one goes for a different target tile
 - Procedurally generated maze (new one every game)
 - Debug view: ghost paths, targets and the lines used to compute them
-- Arcade style start menu (start, debug lines on/off, how to play)
+- Arcade style start menu (start, debug lines on/off, sound on/off, how to play)
 - Fits any screen size (keeps the aspect ratio), swipe to move on phones
 - Ghosts start in the ghost house and come out one by one
+- Power pellets (the big blinking ones): the ghosts turn blue, slow down and wander around for 6 seconds, you can eat them (200, 400, 800, 1600)
+- Eaten ghosts are just eyes, they go back to the ghost house with A* and come out again
+- Sounds made with the web audio api (waka, power pellet, eating a ghost, death), can be turned off in the menu
 - Score + high score (saved in the browser)
 
 ## Getting Started
@@ -38,11 +41,12 @@ You just need a browser.
 - `g`: toggle grid
 - `x`: random wall colors
 - `Escape`: pause / resume
+- sound starts after your first key press or tap (browsers dont allow it before), `SOUND` in the menu turns it on/off
 - `Enter`: menu / restart
 
 ### Tests
 
-Open `tests.html` in the browser, it runs some simple tests (A*, ghost targets, the tunnel, the ghost house, resizing...)
+Open `tests.html` in the browser, it runs some simple tests (A*, ghost targets, the tunnel, the ghost house, power pellets, eating ghosts, resizing...)
 and shows PASS / FAIL. The maze is random so reload it a few times.
 
 ## How the ghosts work
@@ -56,12 +60,17 @@ A* always does the same thing, the only difference between the ghosts is the tar
 - **Clyde** (orange): chases pacman when he's more than 8 tiles away, otherwise goes back to his corner
 
 If a target falls inside a wall it takes the closest floor tile.
+
+After a power pellet the ghosts are frightened for 6 seconds (they flash at the end): the target is a random tile
+instead, they move slower and pacman can eat them. An eaten ghost is only eyes, it is faster and its target is the tile
+above the door of the house. When it gets there it goes back inside, waits a bit and leaves with the same code as at the start.
 The house is a wall for A*, so the ghosts leave it by just going to the door and straight up.
 
 ## Files
 
 - `index.js`: game loop, player, ghosts, A*
 - `menu.js`: start menu
+- `sounds.js`: the beeps (web audio)
 - `Map.js`, `mapgen.js`, `colors.js`: maze generation and drawing (see credits)
 - `tests.html` / `tests.js`: the tests
 
